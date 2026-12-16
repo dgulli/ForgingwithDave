@@ -1,48 +1,276 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forging with Dave</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #111827; /* Dark background */
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FORGING WITH DAVE // BUILD LOG</title>
+  <meta name="description" content="Build log, architecture guides and field notes by Dave Gulli on ADK, Cloud Run authentication, FastFabric and secure GCP systems.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="terminal.css">
 </head>
-<body class="text-gray-300">
-    <main class="container mx-auto p-4 md:p-8 max-w-7xl">
+<body>
+  <header class="tmux-bar">
+    <div class="wrap tmux-bar__inner">
+      <div class="tmux-session">
+        <a class="tmux-badge" href="./">[0] FORGING</a>
+        <span class="tmux-path">dave@gcp:<strong>~/build-log</strong></span>
+      </div>
+      <nav class="tmux-nav" aria-label="Primary">
+        <a class="tbtn is-active" href="./">[ INDEX ]</a>
+        <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a class="tbtn" href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
+        <a class="tbtn" href="https://www.linkedin.com/in/davegulli/" target="_blank" rel="noopener">[ LINKEDIN ]</a>
+      </nav>
+    </div>
+  </header>
 
-        <header class="text-center mb-16">
-            <h1 class="text-4xl md:text-6xl font-black text-white">Forging with Dave</h1>
-            <p class="text-lg md:text-xl text-gray-200 mt-4 max-w-3xl mx-auto">A collection of musings, tutorials, and thoughts on building secure and scalable systems on GCP.</p>
-        </header>
+  <main class="wrap">
+    <!-- Hero / Masthead -->
+    <section class="section boot" style="--d:0">
+<pre class="ascii-banner" aria-label="Forging with Dave">███████╗ ██████╗ ██████╗  ██████╗ ██╗███╗   ██╗ ██████╗     ██╗    ██╗██╗████████╗██╗  ██╗    ██████╗  █████╗ ██╗   ██╗███████╗
+██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██║████╗  ██║██╔════╝     ██║    ██║██║╚══██╔══╝██║  ██║    ██╔══██╗██╔══██╗██║   ██║██╔════╝
+█████╗  ██║   ██║██████╔╝██║  ███╗██║██╔██╗ ██║██║  ███╗    ██║ █╗ ██║██║   ██║   ███████║    ██║  ██║███████║██║   ██║█████╗
+██╔══╝  ██║   ██║██╔══██╗██║   ██║██║██║╚██╗██║██║   ██║    ██║███╗██║██║   ██║   ██╔══██║    ██║  ██║██╔══██║╚██╗ ██╔╝██╔══╝
+██║     ╚██████╔╝██║  ██║╚██████╔╝██║██║ ╚████║╚██████╔╝    ╚███╔███╔╝██║   ██║   ██║  ██║    ██████╔╝██║  ██║ ╚████╔╝ ███████╗
+╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝ ╚═════╝      ╚══╝╚══╝ ╚═╝   ╚═╝   ╚═╝  ╚═╝    ╚═════╝ ╚═╝  ╚═╝  ╚═══╝  ╚══════╝</pre>
 
-        <section>
-            <h2 class="text-3xl font-bold text-center mb-8 text-white">Latest Entries</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <div class="bg-gray-800 rounded-lg shadow-lg p-6 border-t-4 border-[#94d2bd] transform hover:scale-105 transition-transform duration-300">
-                    <h3 class="text-xl font-bold text-[#94d2bd] mb-2">Beyond Localhost</h3>
-                    <p class="text-gray-400 mb-4">A Visual Guide to Secure ADK & Cloud Run Authentication on GCP.</p>
-                    <a href="BeyondLocalhost.html" class="inline-block bg-[#94d2bd] text-gray-900 font-bold py-2 px-4 rounded hover:bg-[#83c1b2] transition-colors">Read More</a>
-                </div>
-                <div class="bg-gray-800 rounded-lg shadow-lg p-6 border-t-4 border-[#94d2bd] transform hover:scale-105 transition-transform duration-300">
-                    <h3 class="text-xl font-bold text-[#94d2bd] mb-2">FastFabric</h3>
-                    <p class="text-gray-400 mb-4">A guide to deploying applications with FastFabric.</p>
-                    <a href="FastFabric.html" class="inline-block bg-[#94d2bd] text-gray-900 font-bold py-2 px-4 rounded hover:bg-[#83c1b2] transition-colors">Read More</a>
-                </div>
+      <div class="prompt-line">
+        <span class="prompt-user">dave@forging:~$</span>
+        <span class="prompt-cmd" id="typeCmd">cat README.md</span><span class="cursor" aria-hidden="true"></span>
+      </div>
+
+      <p class="lede">
+        Field notes, visual architecture guides and working experiments from building secure, production-grade AI and cloud systems on Google Cloud.
+      </p>
+
+      <!-- System Metadata Strip -->
+      <div class="grid-3">
+        <div class="pane">
+          <div class="pane__bar"><span>SYS // OPERATOR</span><span class="status-ok">[ONLINE]</span></div>
+          <div class="pane__body" style="padding:12px 14px;gap:4px;">
+            <div><strong>DAVE GULLI</strong></div>
+            <div class="text-dim" style="font-size:0.84rem;">Forward Deployed Engineer · Google Cloud</div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>SYS // FOCUS</span><span class="status-warn">[ACTIVE]</span></div>
+          <div class="pane__body" style="padding:12px 14px;gap:4px;">
+            <div><strong>AGENTIC &amp; CLOUD</strong></div>
+            <div class="text-dim" style="font-size:0.84rem;">ADK · Cloud Run · IAM · FAST Fabric</div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[02 OK]</span></div>
+          <div class="pane__body" style="padding:12px 14px;gap:4px;">
+            <div class="meter"><span class="status-ok">[██████████]</span> 2 PUBLISHED</div>
+            <div class="text-dim" style="font-size:0.84rem;">Melbourne, AU · UTC+11</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Filter / Command Prompt -->
+    <section class="boot" style="--d:1">
+      <div class="shell-box">
+        <div class="shell-row">
+          <span class="prompt-user">dave@forging:~/entries$</span>
+          <input
+            id="shellInput"
+            class="shell-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Terminal filter or command"
+            placeholder="type 'help', 'ls', 'open 01', or filter..."
+          >
+          <div class="tags">
+            <button class="tbtn is-active" type="button" data-filter="all">[ --ALL ]</button>
+            <button class="tbtn" type="button" data-filter="adk">[ --ADK ]</button>
+            <button class="tbtn" type="button" data-filter="gcp">[ --GCP ]</button>
+            <button class="tbtn" type="button" data-filter="security">[ --SECURITY ]</button>
+          </div>
+        </div>
+        <div id="shellOutput" class="shell-output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Entries Grid -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// PUBLISHED ENTRIES</h2>
+        <span class="section__kicker">LS -LA ./ENTRIES</span>
+      </div>
+
+      <div class="grid-2" id="entriesGrid">
+        <article class="pane entry-card" data-tags="all adk gcp security cloud-run iam">
+          <div class="pane__bar">
+            <span>01 // BEYOND_LOCALHOST.HTML</span>
+            <span class="status-ok">[OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>Beyond Localhost</h3>
+            <p>
+              A visual guide to securing ADK agents on Vertex AI Agent Engine talking to authenticated Cloud Run MCP tools — OIDC identity tokens, least-privilege IAM, private VPC egress, and verification checks.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">ADK</span>
+              <span class="tag">CLOUD RUN</span>
+              <span class="tag tag--amber">IAM / OIDC</span>
+              <span class="tag">VPC</span>
             </div>
-        </section>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · SECURITY GUIDE</span>
+              <a class="tbtn tbtn--lg" href="BeyondLocalhost.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
 
-    </main>
+        <article class="pane entry-card" data-tags="all gcp terraform fast fabric networking iam">
+          <div class="pane__bar">
+            <span>02 // FAST_FABRIC.HTML</span>
+            <span class="status-ok">[OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>The Google Cloud FAST Framework</h3>
+            <p>
+              A breakdown of Cloud Foundation Fabric FAST deployment stages (Bootstrap through Project Factory), reusable service modules, and the key mental-model shifts when moving from AWS to GCP.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">FAST FABRIC</span>
+              <span class="tag">TERRAFORM</span>
+              <span class="tag tag--amber">GCP VS AWS</span>
+              <span class="tag">LANDING ZONE</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · ARCHITECTURE</span>
+              <a class="tbtn tbtn--lg" href="FastFabric.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
 
-    <footer class="text-center mt-16 py-8 border-t border-gray-700">
-        <p class="text-gray-400">Connect with me on <a href="https://www.linkedin.com/in/davegulli" target="_blank" rel="noopener noreferrer" class="text-[#94d2bd] hover:underline">LinkedIn</a>.</p>
-    </footer>
+    <!-- Open Source Cross-Links -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// RELATED REPOSITORIES</h2>
+        <span class="section__kicker">GITHUB.COM/DGULLI</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="pane">
+          <div class="pane__bar"><span>REPO // SSM_MCP</span><span class="status-ok">[PYTHON]</span></div>
+          <div class="pane__body" style="padding:16px;">
+            <p style="font-size:0.88rem;">MCP server for Google Cloud Secure Source Manager with FastMCP 2.0, ADC auth, tests, Docker and Terraform.</p>
+            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/SSM_MCP" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>REPO // MYAITEAM</span><span class="status-ok">[AGENTS]</span></div>
+          <div class="pane__body" style="padding:16px;">
+            <p style="font-size:0.88rem;">Specialized Claude Code subagents for Google Cloud architecture, Terraform, ADK engineering and verification.</p>
+            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>REPO // GEMMA-LOCAL</span><span class="status-ok">[LOCAL AI]</span></div>
+          <div class="pane__body" style="padding:16px;">
+            <p style="font-size:0.88rem;">Local Gemma 4 inference setup on Arch Linux and RDNA4 via Ollama, wired into OpenCode and MCP servers.</p>
+            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tfooter">
+    <div class="wrap tfooter__inner">
+      <span>STATUS: <span class="status-ok">[OK]</span> // FORGING WITH DAVE // MELBOURNE, AU</span>
+      <div class="tfooter__links">
+        <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
+        <a href="https://www.linkedin.com/in/davegulli/" target="_blank" rel="noopener">[ LINKEDIN ]</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var input = document.getElementById("shellInput");
+      var out = document.getElementById("shellOutput");
+      var cards = Array.prototype.slice.call(document.querySelectorAll(".entry-card"));
+      var btns = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+
+      function applyFilter(term) {
+        var q = (term || "").trim().toLowerCase();
+        var shown = 0;
+        cards.forEach(function (c) {
+          var hay = (c.dataset.tags + " " + c.textContent).toLowerCase();
+          var match = !q || q === "all" || hay.indexOf(q) !== -1;
+          c.style.display = match ? "" : "none";
+          if (match) shown++;
+        });
+        return shown;
+      }
+
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          btns.forEach(function (x) { x.classList.remove("is-active"); });
+          b.classList.add("is-active");
+          var f = b.dataset.filter;
+          input.value = f === "all" ? "" : "--" + f;
+          var n = applyFilter(f);
+          out.textContent = "[OK] filter=" + f + " :: " + n + " entry(s) matched";
+        });
+      });
+
+      input.addEventListener("input", function () {
+        var v = input.value.trim().replace(/^--/, "");
+        if (!v || v === "help" || v === "ls" || v === "whoami" || v === "clear" || v.indexOf("open ") === 0) return;
+        btns.forEach(function (x) { x.classList.remove("is-active"); });
+        applyFilter(v);
+      });
+
+      input.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var raw = input.value.trim();
+        var cmd = raw.toLowerCase();
+        if (!cmd || cmd === "clear") {
+          out.textContent = "";
+          input.value = "";
+          applyFilter("all");
+          btns.forEach(function (x) { x.classList.toggle("is-active", x.dataset.filter === "all"); });
+          return;
+        }
+        if (cmd === "help" || cmd === "--help") {
+          out.textContent =
+            "COMMANDS:\n" +
+            "  ls           list published entries\n" +
+            "  open 01      open Beyond Localhost (ADK & Cloud Run Auth)\n" +
+            "  open 02      open Google Cloud FAST Framework\n" +
+            "  whoami       operator profile\n" +
+            "  clear        reset filter & output\n" +
+            "  <keyword>    filter entries (e.g. adk, iam, terraform)";
+        } else if (cmd === "ls" || cmd === "ls -la") {
+          out.textContent =
+            "01  BeyondLocalhost.html   ADK & Cloud Run Auth on GCP        [OK]\n" +
+            "02  FastFabric.html        Google Cloud FAST Framework        [OK]";
+        } else if (cmd === "whoami") {
+          out.textContent = "dave_gulli :: Forward Deployed Engineer (L7) @ Google Cloud | Melbourne, AU | https://dgulli.github.io/Dgulliresume/";
+        } else if (cmd === "open 01" || cmd === "open 1") {
+          location.href = "BeyondLocalhost.html";
+        } else if (cmd === "open 02" || cmd === "open 2") {
+          location.href = "FastFabric.html";
+        } else {
+          var n = applyFilter(cmd.replace(/^--/, ""));
+          out.textContent = n
+            ? "[OK] matched " + n + " entry(s) for '" + raw + "'"
+            : "[ERR] no entries matched '" + raw + "' — type 'help' or 'clear'";
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

@@ -1,0 +1,641 @@
+/* ============================================================
+   FORGING WITH DAVE — Terminal CLI Design System
+   Palette: Deep CRT black (#0a0a0a), Phosphor Green (#33ff00),
+   Amber (#ffb000), Dimmed Green (#1f521f), Error Red (#ff3333).
+   Strict 0px radius, 1px borders, monospace supremacy.
+   ============================================================ */
+
+:root {
+  --bg: #0a0a0a;
+  --bg-pane: #0d110d;
+  --bg-code: #050705;
+  --primary: #33ff00;
+  --text: #b9f4ae;
+  --text-dim: #5e9a55;
+  --secondary: #ffb000;
+  --error: #ff3333;
+  --border: #1f521f;
+  --border-strong: #33ff00;
+  --glow: 0 0 6px rgba(51, 255, 0, 0.45);
+  --glow-amber: 0 0 6px rgba(255, 176, 0, 0.4);
+  --font: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --max: 1120px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.65;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(51, 255, 0, 0.05), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+/* Subtle CRT scanline overlay (non-blocking) */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0px,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+  opacity: 0.45;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+:focus-visible {
+  outline: 1px dashed var(--primary);
+  outline-offset: 3px;
+}
+
+a {
+  color: var(--primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  color: var(--primary);
+  text-shadow: var(--glow);
+}
+
+p { margin: 0; }
+ul { margin: 0; padding: 0; list-style: none; }
+
+code {
+  font-family: var(--font);
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  color: var(--secondary);
+  padding: 1px 6px;
+  font-size: 0.9em;
+}
+
+pre {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  color: var(--text);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* ---------- Layout Container ---------- */
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+main.wrap {
+  flex: 1;
+  padding: 36px 20px 64px;
+}
+
+/* ---------- Top tmux Status Bar ---------- */
+.tmux-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.85rem;
+}
+
+.tmux-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+.tmux-session {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tmux-badge {
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 800;
+  padding: 2px 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+}
+
+.tmux-badge:hover {
+  background: var(--secondary);
+  text-decoration: none;
+}
+
+.tmux-path {
+  color: var(--text-dim);
+}
+
+.tmux-path strong {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.tmux-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ---------- Terminal Buttons ---------- */
+.tbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.1s, color 0.1s, border-color 0.1s;
+}
+
+.tbtn:hover,
+.tbtn.is-active {
+  background: var(--primary);
+  color: var(--bg);
+  border-color: var(--primary);
+  text-decoration: none;
+  text-shadow: none;
+}
+
+.tbtn:active {
+  transform: translateY(1px);
+}
+
+.tbtn--amber {
+  color: var(--secondary);
+  border-color: rgba(255, 176, 0, 0.45);
+}
+
+.tbtn--amber:hover {
+  background: var(--secondary);
+  color: var(--bg);
+  border-color: var(--secondary);
+}
+
+.tbtn--lg {
+  padding: 9px 16px;
+  font-size: 0.9rem;
+  border-color: var(--primary);
+}
+
+/* ---------- Blinking Cursor ---------- */
+.cursor {
+  display: inline-block;
+  width: 0.62em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  background: var(--primary);
+  box-shadow: var(--glow);
+  animation: blink 1s steps(1, end) infinite;
+}
+
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---------- ASCII Banner & Masthead ---------- */
+.ascii-banner {
+  margin: 0 0 18px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  text-shadow: var(--glow);
+  font-size: clamp(0.46rem, 1.38vw, 0.82rem);
+  line-height: 1.12;
+  white-space: pre;
+  overflow-x: auto;
+  letter-spacing: 0;
+}
+
+.prompt-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  color: var(--text);
+  margin-bottom: 14px;
+}
+
+.prompt-user {
+  color: var(--primary);
+  font-weight: 700;
+  text-shadow: var(--glow);
+}
+
+.prompt-cmd {
+  color: var(--secondary);
+}
+
+.lede {
+  max-width: 74ch;
+  color: var(--text);
+  font-size: 0.98rem;
+  margin-bottom: 24px;
+}
+
+.divider {
+  color: var(--border);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  white-space: nowrap;
+  user-select: none;
+  margin: 28px 0;
+}
+
+/* ---------- Tmux Window Panes (Cards) ---------- */
+.pane {
+  background: var(--bg-pane);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s;
+}
+
+.pane:hover {
+  border-color: var(--primary);
+}
+
+.pane--amber {
+  border-color: rgba(255, 176, 0, 0.4);
+}
+
+.pane--amber:hover {
+  border-color: var(--secondary);
+}
+
+.pane--error {
+  border-color: rgba(255, 51, 51, 0.5);
+}
+
+.pane__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: rgba(51, 255, 0, 0.08);
+  border-bottom: 1px solid var(--border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+
+.pane__bar--solid {
+  background: var(--primary);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+.pane__bar--amber {
+  background: rgba(255, 176, 0, 0.12);
+  border-bottom-color: rgba(255, 176, 0, 0.35);
+  color: var(--secondary);
+}
+
+.pane__bar--error {
+  background: rgba(255, 51, 51, 0.12);
+  border-bottom-color: rgba(255, 51, 51, 0.4);
+  color: var(--error);
+}
+
+.pane__body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  flex: 1;
+}
+
+/* ---------- Status & Tag Chips ---------- */
+.status-ok { color: var(--primary); font-weight: 700; }
+.status-warn { color: var(--secondary); font-weight: 700; }
+.status-err { color: var(--error); font-weight: 700; }
+.text-dim { color: var(--text-dim); }
+.text-amber { color: var(--secondary); text-shadow: var(--glow-amber); }
+.text-err { color: var(--error); }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  background: var(--bg-code);
+}
+
+.tag--amber {
+  border-color: rgba(255, 176, 0, 0.45);
+  color: var(--secondary);
+}
+
+.tag--primary {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* ---------- Grids ---------- */
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.section { margin-bottom: 44px; }
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+  padding-bottom: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px dashed var(--border);
+}
+
+.section__head h2 {
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+}
+
+.section__kicker {
+  font-size: 0.8rem;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 960px) {
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 680px) {
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  html { font-size: 14px; }
+}
+
+/* ---------- Terminal List ---------- */
+.tlist {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tlist li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.tlist li::before {
+  content: ">";
+  position: absolute;
+  left: 0;
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.tlist--amber li::before {
+  color: var(--secondary);
+}
+
+/* ---------- Interactive Shell Input (Index) ---------- */
+.shell-box {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  padding: 14px 16px;
+  margin-bottom: 28px;
+}
+
+.shell-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shell-input {
+  flex: 1;
+  min-width: 180px;
+  background: transparent;
+  border: 0;
+  color: var(--primary);
+  font-family: var(--font);
+  font-size: 0.92rem;
+  caret-color: var(--primary);
+  outline: none;
+}
+
+.shell-input::placeholder {
+  color: var(--text-dim);
+}
+
+.shell-output {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  white-space: pre-wrap;
+}
+
+.shell-output:empty {
+  display: none;
+}
+
+/* ---------- Flow Steps & ASCII Connectors ---------- */
+.step-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: start;
+  padding: 16px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+}
+
+.step-row--amber {
+  border-color: rgba(255, 176, 0, 0.5);
+}
+
+.step-num {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--bg);
+  background: var(--primary);
+  text-align: center;
+  padding: 6px 4px;
+  letter-spacing: 0.06em;
+}
+
+.step-row--amber .step-num {
+  background: var(--secondary);
+}
+
+.ascii-arrow {
+  text-align: center;
+  color: var(--secondary);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  padding: 6px 0;
+  font-weight: 700;
+}
+
+.meter {
+  font-family: var(--font);
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  word-break: break-all;
+}
+
+/* ---------- Page Header (Articles) ---------- */
+.article-hero {
+  border: 1px solid var(--border-strong);
+  background: var(--bg-pane);
+  margin-bottom: 36px;
+}
+
+.article-hero__body {
+  padding: 28px 24px;
+}
+
+.article-hero h1 {
+  font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+  margin-bottom: 12px;
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+/* ---------- Footer ---------- */
+.tfooter {
+  border-top: 1px solid var(--border);
+  background: var(--bg-code);
+  padding: 18px 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.tfooter__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+
+.tfooter__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+/* ---------- Boot-in Animation ---------- */
+.boot {
+  animation: bootIn 0.35s steps(4, end) both;
+  animation-delay: calc(var(--d, 0) * 70ms);
+}
+
+@keyframes bootIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor, .boot { animation: none !important; }
+  body::after { display: none; }
+}
