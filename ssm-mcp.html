@@ -109,10 +109,71 @@
       </div>
     </section>
 
-    <!-- Core Lessons Learnt -->
+    <!-- Why MCP Over Direct API Calls -->
     <section class="section boot" style="--d:3">
       <div class="section__head">
-        <h2>// 03. FIVE LESSONS LEARNT</h2>
+        <h2>// 03. WHY MCP OVER DIRECT API CALLS</h2>
+        <span class="section__kicker">USER JOURNEYS VS RAW ENDPOINTS</span>
+      </div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>ARCHITECTURE // CURATED WORKFLOWS</span><span class="status-warn">[INTENT-FIRST]</span></div>
+        <div class="pane__body">
+          <h3 class="text-amber">MCP Tools Package Curated API Combinations Into User Actions</h3>
+          <p>
+            Engineers often ask why you should build an MCP server instead of letting an agent call REST APIs directly. The answer comes down to abstraction.
+          </p>
+          <p>
+            Raw APIs mirror backend data models, not human intent. A single developer action often needs instance discovery, regional routing, token scoping, pagination, and exact resource path formatting.
+          </p>
+          <p>
+            Good MCP tools aren't thin 1-to-1 REST wrappers. They are curated combinations of API calls that complete one clear user journey action.
+          </p>
+          <ul class="tlist tlist--amber">
+            <li><strong>Deterministic Steps:</strong> Your server chains the lookup, validation, and mutation calls in code instead of asking the model to guess URL paths.</li>
+            <li><strong>Lean Context:</strong> The agent sees one focused tool schema and a clean JSON result rather than raw OpenAPI specs and noisy payloads.</li>
+            <li><strong>Tighter Guardrails:</strong> You enforce read/write scopes, parameter validation, and safe error handling before any request hits Google Cloud.</li>
+          </ul>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Direct API Calls</th>
+                  <th>Curated MCP Tools</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Design Unit</strong></td>
+                  <td>Single backend resource or CRUD endpoint.</td>
+                  <td>Curated API sequence for one user journey action.</td>
+                </tr>
+                <tr>
+                  <td><strong>Reliability</strong></td>
+                  <td>Model must assemble paths, headers, and retries every run.</td>
+                  <td>Server runs tested, deterministic Python for the plumbing.</td>
+                </tr>
+                <tr>
+                  <td><strong>Context Cost</strong></td>
+                  <td>High token burn from large docs and verbose responses.</td>
+                  <td>Compact schemas and trimmed responses tuned for agents.</td>
+                </tr>
+                <tr>
+                  <td><strong>Auth &amp; Safety</strong></td>
+                  <td>Easy to leak broad tokens or call destructive endpoints.</td>
+                  <td>Scoped credentials and explicit tool boundaries by default.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Lessons Learnt -->
+    <section class="section boot" style="--d:4">
+      <div class="section__head">
+        <h2>// 04. FIVE LESSONS LEARNT</h2>
         <span class="section__kicker">FIELD NOTES FROM PRODUCTION</span>
       </div>
       <div class="stack">
@@ -229,9 +290,9 @@ async def list_repositories(instance_name: str) -> dict:
     </section>
 
     <!-- Quick Start & Summary -->
-    <section class="section boot" style="--d:4">
+    <section class="section boot" style="--d:5">
       <div class="section__head">
-        <h2>// 04. VERIFY IT LOCALLY</h2>
+        <h2>// 05. VERIFY IT LOCALLY</h2>
         <span class="section__kicker">QUICK COMMANDS</span>
       </div>
       <div class="grid-2">
