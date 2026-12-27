@@ -278,6 +278,7 @@ main.wrap {
   line-height: 1.12;
   white-space: pre;
   overflow-x: auto;
+  overflow-y: hidden;
   letter-spacing: 0;
 }
 
@@ -633,6 +634,150 @@ main.wrap {
 @keyframes bootIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
+}
+
+/* ---------- CRT 3D Wireframe Viewports ---------- */
+.viz-pane {
+  margin-bottom: 24px;
+}
+
+.viz-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.viz-controls .tbtn {
+  padding: 2px 7px;
+  font-size: 0.72rem;
+}
+
+.viz-viewport {
+  position: relative;
+  width: 100%;
+  height: 330px;
+  background: var(--bg-code);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.viz-viewport--hero {
+  height: 230px;
+}
+
+.viz-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.viz-canvas:active {
+  cursor: grabbing;
+}
+
+.viz-hud {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  font-size: 0.74rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.viz-hud__badge {
+  background: rgba(5, 7, 5, 0.84);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+  color: var(--primary);
+}
+
+.viz-hud__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.viz-hud__legend span {
+  background: rgba(5, 7, 5, 0.84);
+  border: 1px solid var(--border);
+  padding: 2px 7px;
+}
+
+.viz-fallback {
+  display: none;
+  padding: 18px 20px;
+  background: var(--bg-code);
+  color: var(--text-dim);
+  font-size: 0.86rem;
+}
+
+.viz-viewport.is-disabled,
+.viz-viewport.is-fallback,
+:root[data-forge3d="off"] .viz-viewport {
+  height: auto;
+}
+
+.viz-viewport.is-disabled .viz-canvas,
+.viz-viewport.is-disabled .viz-hud,
+.viz-viewport.is-fallback .viz-canvas,
+.viz-viewport.is-fallback .viz-hud,
+:root[data-forge3d="off"] .viz-canvas,
+:root[data-forge3d="off"] .viz-hud {
+  display: none;
+}
+
+.viz-viewport.is-disabled .viz-fallback,
+.viz-viewport.is-fallback .viz-fallback,
+:root[data-forge3d="off"] .viz-fallback {
+  display: block;
+}
+
+/* ---------- Data Tables (Terminal Style) ---------- */
+.ttable-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  background: var(--bg-code);
+}
+
+.ttable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.ttable th,
+.ttable td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.ttable th {
+  background: rgba(51, 255, 0, 0.08);
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+.ttable tr:last-child td {
+  border-bottom: 0;
+}
+
+@media (max-width: 680px) {
+  .viz-viewport { height: 260px; }
+  .viz-viewport--hero { height: 190px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

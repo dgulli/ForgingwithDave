@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZERO-POINT // STOPPING AGENT RULE DRIFT</title>
+  <meta name="description" content="Lessons learnt building zero-point, a single source of truth for Gemini CLI and Antigravity agent rules and workflows.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="terminal.css">
+  <script>
+    try { if (localStorage.getItem("forging_3d") === "off") document.documentElement.dataset.forge3d = "off"; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="tmux-bar">
+    <div class="wrap tmux-bar__inner">
+      <div class="tmux-session">
+        <a class="tmux-badge" href="./">[0] FORGING</a>
+        <span class="tmux-path">dave@gcp:~/entries/<strong>zero-point.html</strong></span>
+      </div>
+      <nav class="tmux-nav" aria-label="Primary">
+        <a class="tbtn" href="./">[ ← CD .. ]</a>
+        <a class="tbtn" href="ssm-mcp.html">[ PREV: SSM_MCP ]</a>
+        <a class="tbtn" href="my-ai-team.html">[ NEXT: MYAITEAM → ]</a>
+        <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
+        <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a class="tbtn" href="https://github.com/dgulli/zero-point" target="_blank" rel="noopener">[ REPO ]</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero Pane -->
+    <header class="article-hero boot" style="--d:0">
+      <div class="pane__bar pane__bar--solid">
+        <span>ENTRY_04 // AGENT GOVERNANCE</span>
+        <span>[REPO: DGULLI/ZERO-POINT]</span>
+      </div>
+      <div class="article-hero__body">
+        <div class="prompt-line">
+          <span class="prompt-user">dave@gcp:~$</span>
+          <span class="prompt-cmd">cat ./entries/zero-point.md</span><span class="cursor" aria-hidden="true"></span>
+        </div>
+        <h1>Zero-Point: Stopping Agent Rule Drift</h1>
+        <p class="lede" style="margin-bottom:0;">
+          Every new repository used to start with copy-pasted AI rules that drifted within a week. Zero-point turns agent rules and workflows into a single synced source of truth.
+        </p>
+        <div class="article-meta">
+          <span>STACK: <strong style="color:var(--primary)">GEMINI CLI · ANTIGRAVITY · TOML COMMANDS · BASH</strong></span>
+          <span>SCOPE: <strong style="color:var(--secondary)">17 CONDITIONAL RULES + REUSABLE WORKFLOWS</strong></span>
+          <span>SOURCE: <a href="https://github.com/dgulli/zero-point" target="_blank" rel="noopener">GITHUB.COM/DGULLI/ZERO-POINT</a></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3D Architecture Visual -->
+    <section class="section boot" style="--d:1">
+      <div class="section__head">
+        <h2>// 01. INTERACTIVE 3D TOPOLOGY</h2>
+        <span class="section__kicker">HUB-AND-SPOKE RULE SYNC</span>
+      </div>
+      <div class="pane viz-pane">
+        <div class="pane__bar">
+          <span>VIEWPORT // ZERO-POINT SYNC &amp; CONTEXTUAL ACTIVATION</span>
+          <div class="viz-controls">
+            <button class="tbtn" type="button" data-forge-action="pause">[ PAUSE ]</button>
+            <button class="tbtn" type="button" data-forge-action="reset">[ RESET ]</button>
+          </div>
+        </div>
+        <div class="viz-viewport" data-forge-viewport>
+          <canvas class="viz-canvas" data-forge-scene="zero-point" aria-label="Interactive 3D wireframe diagram of zero-point syncing rules into workspaces"></canvas>
+          <div class="viz-hud" aria-hidden="true">
+            <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
+            <div class="viz-hud__legend">
+              <span class="status-ok">[GREEN] UPSTREAM REPO + ACTIVE RULES</span>
+              <span class="status-warn">[AMBER] /ZEROPOINT WORKSPACE SYNC</span>
+            </div>
+          </div>
+          <div class="viz-fallback">
+            <pre>GITHUB: DGULLI/ZERO-POINT --> /TMP/ZERO-POINT-CACHE --> /ZEROPOINT COMMAND --> .AGENT/RULES (17 DOMAIN FILES) + .AGENT/WORKFLOWS</pre>
+          </div>
+        </div>
+        <div class="pane__body" style="padding:14px 18px;">
+          <p class="text-dim" style="font-size:0.86rem;">
+            The central cube is the upstream <code>zero-point</code> repo pulsing sync waves to four workspace pyramids. Outer rule nodes light up only for the active domain, keeping session context lean.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Problem -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. THE COPY-PASTE TRAP</h2>
+        <span class="section__kicker">WHY RULES ROT</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>CONTEXT // RULE DRIFT</span><span class="status-warn">[DIAGNOSED]</span></div>
+        <div class="pane__body">
+          <p>
+            When you build across multiple repositories, good coding standards fade fast without automation. I kept copying Python security rules, Terraform conventions, and code review prompts between repos.
+          </p>
+          <p>
+            Fixing a security check in one project left five other projects running stale instructions. I created <code>zero-point</code> to give every new repo a clean, repeatable baseline in one command.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Lessons Learnt -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. FOUR LESSONS LEARNT</h2>
+        <span class="section__kicker">WHAT MADE IT STICK</span>
+      </div>
+      <div class="stack">
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_01 // CONTEXT HYGIENE</span><span class="status-ok">[17 RULES]</span></div>
+          <div class="pane__body">
+            <h3>Split Rules by Domain Instead of Building One Giant Prompt</h3>
+            <p>
+              Dumping every Go, Python, Kubernetes, and Terraform rule into a single global file wastes tokens and confuses models. Agents perform better when they only see rules for the task in front of them.
+            </p>
+            <p>
+              In <code>zero-point</code>, 17 separate rule files sit in <code>.agent/rules/</code> and activate conditionally based on context.
+            </p>
+            <div class="ttable-wrap">
+              <table class="ttable">
+                <thead>
+                  <tr>
+                    <th>Domain</th>
+                    <th>Rule Files</th>
+                    <th>Trigger Context</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Languages &amp; APIs</strong></td>
+                    <td><code>bestpractice-go.md</code>, <code>python-fastapi-framework.md</code>, <code>designer-apis.md</code></td>
+                    <td>Writing Go, FastAPI backends, or REST contracts.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cloud &amp; Infra</strong></td>
+                    <td><code>gcp-expert.md</code>, <code>terraform-dev.md</code>, <code>k8-dev.md</code>, <code>docker-dev.md</code>, <code>ci-eng.md</code></td>
+                    <td>Building GCP services, Terraform, GKE, or CI pipelines.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Security &amp; Testing</strong></td>
+                    <td><code>bestpractice-python-security.md</code>, <code>test-security.md</code>, <code>python-testing-expert.md</code>, <code>code-review.md</code></td>
+                    <td>Reviewing code, hardening Python, or writing tests.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>AI Engineering</strong></td>
+                    <td><code>llm-engineer.md</code>, <code>prompt-eng.md</code></td>
+                    <td>Designing prompts, evaluations, and agent loops.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_02 // ZERO-FRICTION SYNC</span><span class="status-ok">[/ZEROPOINT]</span></div>
+          <div class="pane__body">
+            <h3>Turn Syncing Into One Slash Command</h3>
+            <p>
+              If syncing standards takes five manual git steps, nobody does it. Under the hood, <code>zero-point</code> ships a custom Gemini CLI TOML command at <code>~/.gemini/commands/zeropoint.toml</code>.
+            </p>
+            <p>
+              Typing <code>/zeropoint</code> in any workspace updates a cached clone in <code>/tmp/zero-point-cache</code> and copies fresh rules into <code>.agent/</code>.
+            </p>
+<pre><code># One-line install for the /zeropoint command
+curl -sSL https://raw.githubusercontent.com/dgulli/zero-point/main/install-remote.sh | bash
+
+# Then run inside any Gemini CLI project session:
+/zeropoint</code></pre>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_03 // REAL DOGFOODING</span><span class="status-ok">[PROVEN]</span></div>
+          <div class="pane__body">
+            <h3>Dogfood Your Baseline in Real Projects Immediately</h3>
+            <p>
+              A rules repo that lives in theory quickly becomes shelfware. I used <code>zero-point</code> directly to bootstrap <code>.agent/rules</code> inside <code>SSM_MCP</code>.
+            </p>
+            <p>
+              Running real Python and Terraform work against those rules exposed gaps fast. Fixing a rule upstream immediately improved every future repo on its next <code>/zeropoint</code> sync.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane pane--amber">
+          <div class="pane__bar pane__bar--amber"><span>LESSON_04 // GOVERNANCE</span><span class="status-warn">[VERSIONED CODE]</span></div>
+          <div class="pane__body">
+            <h3 class="text-amber">Treat Agent Prompts as PR-Reviewed Code</h3>
+            <p>
+              Agent rules shape production code just like linters and CI gates. They deserve git history, pull requests, and clear ownership.
+            </p>
+            <ul class="tlist tlist--amber">
+              <li><strong>Local Customization:</strong> Projects can tweak copied <code>.agent/</code> files for local edge cases without breaking other repos.</li>
+              <li><strong>Upstream Contribution:</strong> Useful fixes go back to <code>zero-point</code> via PR so the whole baseline levels up.</li>
+              <li><strong>Reusable Workflows:</strong> Pairing rules with workflows like <code>/git-feature</code> standardizes branching habits alongside code style.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Line -->
+    <section class="section boot" style="--d:4">
+      <div class="section__head">
+        <h2>// 04. BOTTOM LINE</h2>
+        <span class="section__kicker">KEY TAKEAWAY</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>TAKEAWAY // SUMMARY</span><span class="status-ok">[READY]</span></div>
+        <div class="pane__body">
+          <p>
+            Don't leave your AI engineering standards trapped in chat history or stale copies. Put modular rules in one repo, ship a one-command sync, and iterate on them like production code.
+          </p>
+          <div>
+            <a class="tbtn tbtn--lg" href="https://github.com/dgulli/zero-point" target="_blank" rel="noopener">[ INSPECT ZERO-POINT ON GITHUB → ]</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tfooter">
+    <div class="wrap tfooter__inner">
+      <span>STATUS: <span class="status-ok">[OK]</span> // ENTRY 04 // ZERO-POINT</span>
+      <div class="tfooter__links">
+        <a href="ssm-mcp.html">[ PREV: SSM_MCP ]</a>
+        <a href="my-ai-team.html">[ NEXT: MYAITEAM → ]</a>
+        <a href="./">[ INDEX ]</a>
+        <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="forge-3d.js"></script>
+</body>
+</html>

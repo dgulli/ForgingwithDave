@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FORGING WITH DAVE // BUILD LOG</title>
-  <meta name="description" content="Build log, architecture guides and field notes by Dave Gulli on ADK, Cloud Run authentication, FastFabric and secure GCP systems.">
+  <meta name="description" content="Build log, interactive 3D architecture guides and lessons learnt by Dave Gulli across SSM_MCP, zero-point, MyAITeam, gemma-local, ADK and Google Cloud.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="terminal.css">
+  <script>
+    try { if (localStorage.getItem("forging_3d") === "off") document.documentElement.dataset.forge3d = "off"; } catch (e) {}
+  </script>
 </head>
 <body>
   <header class="tmux-bar">
@@ -19,6 +22,7 @@
       </div>
       <nav class="tmux-nav" aria-label="Primary">
         <a class="tbtn is-active" href="./">[ INDEX ]</a>
+        <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
         <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
         <a class="tbtn" href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
         <a class="tbtn" href="https://www.linkedin.com/in/davegulli/" target="_blank" rel="noopener">[ LINKEDIN ]</a>
@@ -42,8 +46,32 @@
       </div>
 
       <p class="lede">
-        Field notes, visual architecture guides and working experiments from building secure, production-grade AI and cloud systems on Google Cloud.
+        Field notes, interactive 3D architecture guides and lessons learnt from building production AI systems, MCP servers, multi-agent workflows and local inference setups.
       </p>
+
+      <!-- CRT 3D Hero Viewport -->
+      <div class="pane viz-pane">
+        <div class="pane__bar">
+          <span>CRT // LIVE TOPOLOGY VIEWPORT</span>
+          <div class="viz-controls">
+            <button class="tbtn" type="button" data-forge-action="pause">[ PAUSE ]</button>
+            <button class="tbtn" type="button" data-forge-action="reset">[ RESET ]</button>
+          </div>
+        </div>
+        <div class="viz-viewport viz-viewport--hero" data-forge-viewport>
+          <canvas class="viz-canvas" data-forge-scene="forge-grid" aria-label="Interactive CRT wireframe 3D forge core and orbiting entry nodes"></canvas>
+          <div class="viz-hud" aria-hidden="true">
+            <span class="viz-hud__badge">THREE.JS // DRAG OR HOVER TO ORBIT</span>
+            <div class="viz-hud__legend">
+              <span class="status-ok">[GREEN] FORGE CORE + 6 ENTRIES</span>
+              <span class="status-warn">[AMBER] TELEMETRY PACKETS</span>
+            </div>
+          </div>
+          <div class="viz-fallback">
+            <pre>[3D VIEWPORT DISABLED] TYPE '3d on' BELOW OR CLICK [ 3D: OFF ] IN THE TOP BAR TO RE-ENABLE WEBGL WIREFRAMES.</pre>
+          </div>
+        </div>
+      </div>
 
       <!-- System Metadata Strip -->
       <div class="grid-3">
@@ -58,13 +86,13 @@
           <div class="pane__bar"><span>SYS // FOCUS</span><span class="status-warn">[ACTIVE]</span></div>
           <div class="pane__body" style="padding:12px 14px;gap:4px;">
             <div><strong>AGENTIC &amp; CLOUD</strong></div>
-            <div class="text-dim" style="font-size:0.84rem;">ADK · Cloud Run · IAM · FAST Fabric</div>
+            <div class="text-dim" style="font-size:0.84rem;">ADK · MCP · Multi-Agent · Local AI · GCP</div>
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[02 OK]</span></div>
+          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[06 OK]</span></div>
           <div class="pane__body" style="padding:12px 14px;gap:4px;">
-            <div class="meter"><span class="status-ok">[██████████]</span> 2 PUBLISHED</div>
+            <div class="meter"><span class="status-ok">[██████████]</span> 6 PUBLISHED</div>
             <div class="text-dim" style="font-size:0.84rem;">Melbourne, AU · UTC+11</div>
           </div>
         </div>
@@ -83,12 +111,15 @@
             autocomplete="off"
             spellcheck="false"
             aria-label="Terminal filter or command"
-            placeholder="type 'help', 'ls', 'open 01', or filter..."
+            placeholder="type 'help', 'ls', 'open 03', '3d off', or filter..."
           >
           <div class="tags">
             <button class="tbtn is-active" type="button" data-filter="all">[ --ALL ]</button>
             <button class="tbtn" type="button" data-filter="adk">[ --ADK ]</button>
             <button class="tbtn" type="button" data-filter="gcp">[ --GCP ]</button>
+            <button class="tbtn" type="button" data-filter="mcp">[ --MCP ]</button>
+            <button class="tbtn" type="button" data-filter="agents">[ --AGENTS ]</button>
+            <button class="tbtn" type="button" data-filter="local-ai">[ --LOCAL-AI ]</button>
             <button class="tbtn" type="button" data-filter="security">[ --SECURITY ]</button>
           </div>
         </div>
@@ -112,7 +143,7 @@
           <div class="pane__body">
             <h3>Beyond Localhost</h3>
             <p>
-              A visual guide to securing ADK agents on Vertex AI Agent Engine talking to authenticated Cloud Run MCP tools — OIDC identity tokens, least-privilege IAM, private VPC egress, and verification checks.
+              A visual guide to securing ADK agents on Vertex AI Agent Engine talking to authenticated Cloud Run MCP tools: OIDC identity tokens, least-privilege IAM, private VPC egress, and verification checks.
             </p>
             <div class="tags">
               <span class="tag tag--primary">ADK</span>
@@ -149,6 +180,98 @@
             </div>
           </div>
         </article>
+
+        <article class="pane entry-card" data-tags="all mcp gcp security python fastmcp adc iap terraform">
+          <div class="pane__bar">
+            <span>03 // SSM_MCP.HTML</span>
+            <span class="status-ok">[3D · OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>SSM_MCP: 52 Tools for Secure Source Manager</h3>
+            <p>
+              Lessons from building a FastMCP 2.0 server for Google Cloud Secure Source Manager. Covers local-first ADC versus Cloud Run IAP, least-privilege scopes, 4-layer errors, and BFG history cleanup.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">MCP</span>
+              <span class="tag">PYTHON</span>
+              <span class="tag tag--amber">ADC / IAP</span>
+              <span class="tag">3D TOPOLOGY</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <a class="tbtn tbtn--lg" href="ssm-mcp.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pane entry-card" data-tags="all agents rules workflows gemini-cli antigravity governance">
+          <div class="pane__bar">
+            <span>04 // ZERO_POINT.HTML</span>
+            <span class="status-ok">[3D · OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>Zero-Point: Stopping Agent Rule Drift</h3>
+            <p>
+              Lessons from building a single synced source of truth for Gemini CLI and Antigravity. Covers 17 contextual rules, one-command <code>/zeropoint</code> syncing, and treating prompts as PR-reviewed code.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">AGENTS</span>
+              <span class="tag">GEMINI CLI</span>
+              <span class="tag tag--amber">17 RULES</span>
+              <span class="tag">3D TOPOLOGY</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <a class="tbtn tbtn--lg" href="zero-point.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pane entry-card" data-tags="all agents adk gcp security terraform claude-code qa">
+          <div class="pane__bar">
+            <span>05 // MY_AI_TEAM.HTML</span>
+            <span class="status-ok">[3D · OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>MyAITeam: Builders vs Adversarial Auditors</h3>
+            <p>
+              Lessons from splitting 14+ Claude Code subagents into specialist builders and four skeptical QA auditors (<code>gcp-jenny</code>, <code>gcp-karen</code>, <code>gcp-task-validator</code>, <code>gcp-code-quality</code>).
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">AGENTS</span>
+              <span class="tag">CLAUDE CODE</span>
+              <span class="tag tag--amber">ADVERSARIAL QA</span>
+              <span class="tag">3D TOPOLOGY</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <a class="tbtn tbtn--lg" href="my-ai-team.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="pane entry-card" data-tags="all local-ai mcp gemma ollama opencode arch linux vulkan rdna4">
+          <div class="pane__bar">
+            <span>06 // GEMMA_LOCAL.HTML</span>
+            <span class="status-ok">[3D · OK]</span>
+          </div>
+          <div class="pane__body">
+            <h3>Gemma Local: Taming RDNA4 and OpenCode</h3>
+            <p>
+              Lessons from running Gemma 4 26B MoE on Arch Linux and an RX 9060 XT (16GB VRAM). Covers fixing silent ROCm CPU fallback with <code>OLLAMA_VULKAN=1</code>, OpenCode config merging, and live MCP docs.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">LOCAL-AI</span>
+              <span class="tag">GEMMA 4</span>
+              <span class="tag tag--amber">VULKAN / RDNA4</span>
+              <span class="tag">3D TOPOLOGY</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <a class="tbtn tbtn--lg" href="gemma-local.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -159,26 +282,45 @@
         <span class="section__kicker">GITHUB.COM/DGULLI</span>
       </div>
 
-      <div class="grid-3">
+      <div class="grid-2">
         <div class="pane">
           <div class="pane__bar"><span>REPO // SSM_MCP</span><span class="status-ok">[PYTHON]</span></div>
           <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">MCP server for Google Cloud Secure Source Manager with FastMCP 2.0, ADC auth, tests, Docker and Terraform.</p>
-            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/SSM_MCP" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+            <p style="font-size:0.88rem;">MCP server for Google Cloud Secure Source Manager with FastMCP 2.0, ADC auth, 52 tools, tests, Docker and Terraform.</p>
+            <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="tbtn" href="https://github.com/dgulli/SSM_MCP" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
+              <a class="tbtn tbtn--amber" href="ssm-mcp.html">[ LESSONS ]</a>
+            </div>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>REPO // ZERO-POINT</span><span class="status-ok">[RULES]</span></div>
+          <div class="pane__body" style="padding:16px;">
+            <p style="font-size:0.88rem;">Single source of truth for 17 conditional agent rules and reusable workflows for Gemini CLI and Antigravity via <code>/zeropoint</code>.</p>
+            <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="tbtn" href="https://github.com/dgulli/zero-point" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
+              <a class="tbtn tbtn--amber" href="zero-point.html">[ LESSONS ]</a>
+            </div>
           </div>
         </div>
         <div class="pane">
           <div class="pane__bar"><span>REPO // MYAITEAM</span><span class="status-ok">[AGENTS]</span></div>
           <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Specialized Claude Code subagents for Google Cloud architecture, Terraform, ADK engineering and verification.</p>
-            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+            <p style="font-size:0.88rem;">Specialized Claude Code subagents separating GCP and AWS builders from four adversarial QA auditors.</p>
+            <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="tbtn" href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
+              <a class="tbtn tbtn--amber" href="my-ai-team.html">[ LESSONS ]</a>
+            </div>
           </div>
         </div>
         <div class="pane">
           <div class="pane__bar"><span>REPO // GEMMA-LOCAL</span><span class="status-ok">[LOCAL AI]</span></div>
           <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Local Gemma 4 inference setup on Arch Linux and RDNA4 via Ollama, wired into OpenCode and MCP servers.</p>
-            <div style="margin-top:auto;"><a class="tbtn" href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">[ OPEN_REPO → ]</a></div>
+            <p style="font-size:0.88rem;">Local Gemma 4 inference setup on Arch Linux and RDNA4 via Ollama Vulkan, wired into OpenCode and MCP servers.</p>
+            <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="tbtn" href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
+              <a class="tbtn tbtn--amber" href="gemma-local.html">[ LESSONS ]</a>
+            </div>
           </div>
         </div>
       </div>
@@ -202,6 +344,14 @@
       var out = document.getElementById("shellOutput");
       var cards = Array.prototype.slice.call(document.querySelectorAll(".entry-card"));
       var btns = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+      var ROUTES = {
+        "01": "BeyondLocalhost.html", "1": "BeyondLocalhost.html",
+        "02": "FastFabric.html", "2": "FastFabric.html",
+        "03": "ssm-mcp.html", "3": "ssm-mcp.html",
+        "04": "zero-point.html", "4": "zero-point.html",
+        "05": "my-ai-team.html", "5": "my-ai-team.html",
+        "06": "gemma-local.html", "6": "gemma-local.html"
+      };
 
       function applyFilter(term) {
         var q = (term || "").trim().toLowerCase();
@@ -228,7 +378,7 @@
 
       input.addEventListener("input", function () {
         var v = input.value.trim().replace(/^--/, "");
-        if (!v || v === "help" || v === "ls" || v === "whoami" || v === "clear" || v.indexOf("open ") === 0) return;
+        if (!v || v === "help" || v === "ls" || v === "whoami" || v === "clear" || v.indexOf("open ") === 0 || v.indexOf("3d") === 0) return;
         btns.forEach(function (x) { x.classList.remove("is-active"); });
         applyFilter(v);
       });
@@ -248,29 +398,46 @@
           out.textContent =
             "COMMANDS:\n" +
             "  ls           list published entries\n" +
-            "  open 01      open Beyond Localhost (ADK & Cloud Run Auth)\n" +
-            "  open 02      open Google Cloud FAST Framework\n" +
+            "  open 01..06  open entry by number\n" +
+            "  3d on|off    toggle CRT Three.js viewports\n" +
             "  whoami       operator profile\n" +
             "  clear        reset filter & output\n" +
-            "  <keyword>    filter entries (e.g. adk, iam, terraform)";
+            "  <keyword>    filter entries (e.g. mcp, agents, local-ai, gcp)";
         } else if (cmd === "ls" || cmd === "ls -la") {
           out.textContent =
             "01  BeyondLocalhost.html   ADK & Cloud Run Auth on GCP        [OK]\n" +
-            "02  FastFabric.html        Google Cloud FAST Framework        [OK]";
+            "02  FastFabric.html        Google Cloud FAST Framework        [OK]\n" +
+            "03  ssm-mcp.html           SSM_MCP: 52-Tool MCP Server        [3D]\n" +
+            "04  zero-point.html        Zero-Point: Agent Rule Sync        [3D]\n" +
+            "05  my-ai-team.html        MyAITeam: Builders vs Auditors     [3D]\n" +
+            "06  gemma-local.html       Gemma Local: RDNA4 & OpenCode      [3D]";
         } else if (cmd === "whoami") {
           out.textContent = "dave_gulli :: Forward Deployed Engineer (L7) @ Google Cloud | Melbourne, AU | https://dgulli.github.io/Dgulliresume/";
-        } else if (cmd === "open 01" || cmd === "open 1") {
-          location.href = "BeyondLocalhost.html";
-        } else if (cmd === "open 02" || cmd === "open 2") {
-          location.href = "FastFabric.html";
+        } else if (cmd === "3d on" || cmd === "3d off" || cmd === "3d toggle") {
+          if (window.FORGE_3D) {
+            if (cmd === "3d on") window.FORGE_3D.setEnabled(true);
+            else if (cmd === "3d off") window.FORGE_3D.setEnabled(false);
+            else window.FORGE_3D.toggle();
+            out.textContent = "[OK] webgl_3d=" + (window.FORGE_3D.isEnabled() ? "ON" : "OFF");
+          } else {
+            out.textContent = "[WARN] 3D engine still loading; retry in a moment.";
+          }
+        } else if (cmd.indexOf("open ") === 0) {
+          var key = cmd.slice(5).trim();
+          if (ROUTES[key]) {
+            location.href = ROUTES[key];
+          } else {
+            out.textContent = "[ERR] unknown entry '" + key + "'. Try 'open 01' through 'open 06'.";
+          }
         } else {
           var n = applyFilter(cmd.replace(/^--/, ""));
           out.textContent = n
             ? "[OK] matched " + n + " entry(s) for '" + raw + "'"
-            : "[ERR] no entries matched '" + raw + "' — type 'help' or 'clear'";
+            : "[ERR] no entries matched '" + raw + "'. Type 'help' or 'clear'.";
         }
       });
     })();
   </script>
+  <script type="module" src="forge-3d.js"></script>
 </body>
 </html>

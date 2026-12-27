@@ -1,10 +1,14 @@
 # Forging with Dave
 
-This repository hosts a collection of articles, tutorials, and thoughts by Dave Gulli on building secure and scalable systems on GCP.
+This repository hosts articles, interactive 3D architecture guides, and field notes by Dave Gulli on building secure AI systems, MCP servers, multi-agent workflows, and local inference setups.
 
-Explore the latest entries:
+Explore the published entries:
 - [Beyond Localhost: A Visual Guide to Secure ADK & Cloud Run Authentication on GCP](BeyondLocalhost.html)
 - [FastFabric: A guide to deploying applications with FastFabric](FastFabric.html)
+- [SSM_MCP: 52 Tools for Secure Source Manager](ssm-mcp.html)
+- [Zero-Point: Stopping Agent Rule Drift](zero-point.html)
+- [MyAITeam: Separating Builders from Adversarial Auditors](my-ai-team.html)
+- [Gemma Local: Taming RDNA4 and Local Coding Agents](gemma-local.html)
 - [Warhammer Old World: An interactive guide on how to start playing Warhammer the old world](old-world.html)
 
-Connect with Dave on [LinkedIn](https://www.linkedin.com/in/davegulli).
+Connect with Dave on [LinkedIn](https://www.linkedin.com/in/davegulli) or view his [portfolio and resume](https://dgulli.github.io/Dgulliresume/).

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GEMMA-LOCAL // RDNA4, VULKAN &amp; LOCAL CODING AGENTS</title>
+  <meta name="description" content="Lessons learnt running Gemma 4 locally on Arch Linux and an RX 9060 XT (RDNA4) via Ollama Vulkan, wired into OpenCode and MCP servers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="terminal.css">
+  <script>
+    try { if (localStorage.getItem("forging_3d") === "off") document.documentElement.dataset.forge3d = "off"; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="tmux-bar">
+    <div class="wrap tmux-bar__inner">
+      <div class="tmux-session">
+        <a class="tmux-badge" href="./">[0] FORGING</a>
+        <span class="tmux-path">dave@gcp:~/entries/<strong>gemma-local.html</strong></span>
+      </div>
+      <nav class="tmux-nav" aria-label="Primary">
+        <a class="tbtn" href="./">[ ← CD .. ]</a>
+        <a class="tbtn" href="my-ai-team.html">[ PREV: MYAITEAM ]</a>
+        <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
+        <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a class="tbtn" href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">[ REPO ]</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Hero Pane -->
+    <header class="article-hero boot" style="--d:0">
+      <div class="pane__bar pane__bar--solid">
+        <span>ENTRY_06 // LOCAL AI INFRASTRUCTURE</span>
+        <span>[REPO: DGULLI/GEMMA-LOCAL]</span>
+      </div>
+      <div class="article-hero__body">
+        <div class="prompt-line">
+          <span class="prompt-user">dave@arch:~$</span>
+          <span class="prompt-cmd">cat ./entries/gemma-local.md</span><span class="cursor" aria-hidden="true"></span>
+        </div>
+        <h1>Gemma Local: Taming RDNA4 and OpenCode</h1>
+        <p class="lede" style="margin-bottom:0;">
+          Running Gemma 4 on an AMD RX 9060 XT under Arch Linux isn't plug-and-play. It exposed silent CPU fallbacks, 16GB VRAM ceilings, and real Linux operational traps.
+        </p>
+        <div class="article-meta">
+          <span>HARDWARE: <strong style="color:var(--primary)">RX 9060 XT 16GB (RDNA4) · RYZEN 7 7700 · 32GB DDR5</strong></span>
+          <span>STACK: <strong style="color:var(--secondary)">OLLAMA VULKAN · GEMMA 4 26B MOE · OPENCODE · MCP</strong></span>
+          <span>SOURCE: <a href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">GITHUB.COM/DGULLI/GEMMA-LOCAL</a></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3D Architecture Visual -->
+    <section class="section boot" style="--d:1">
+      <div class="section__head">
+        <h2>// 01. INTERACTIVE 3D TOPOLOGY</h2>
+        <span class="section__kicker">OPENCODE TO 35-LAYER VULKAN VRAM STACK</span>
+      </div>
+      <div class="pane viz-pane">
+        <div class="pane__bar">
+          <span>VIEWPORT // RX 9060 XT VULKAN GPU OFFLOAD STACK</span>
+          <div class="viz-controls">
+            <button class="tbtn" type="button" data-forge-action="pause">[ PAUSE ]</button>
+            <button class="tbtn" type="button" data-forge-action="reset">[ RESET ]</button>
+          </div>
+        </div>
+        <div class="viz-viewport" data-forge-viewport>
+          <canvas class="viz-canvas" data-forge-scene="gemma-local" aria-label="Interactive 3D wireframe diagram of OpenCode, Ollama, and 35-layer Vulkan GPU offload"></canvas>
+          <div class="viz-hud" aria-hidden="true">
+            <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
+            <div class="viz-hud__legend">
+              <span class="status-ok">[GREEN] 35/35 VRAM LAYERS + OPENCODE</span>
+              <span class="status-warn">[AMBER] ACTIVE MOE EXPERTS + MCP SIDECARS</span>
+            </div>
+          </div>
+          <div class="viz-fallback">
+            <pre>OPENCODE TUI (+ CONTEXT7 / GITHUB / GOOGLE DEV MCP) --> OLLAMA (:11434/V1, OLLAMA_VULKAN=1) --> RX 9060 XT 16GB (35/35 LAYERS ON GPU)</pre>
+          </div>
+        </div>
+        <div class="pane__body" style="padding:14px 18px;">
+          <p class="text-dim" style="font-size:0.86rem;">
+            Left to right: OpenCode TUI and three MCP sidecars talk to local Ollama on port <code>11434</code>. On the right, all 35 model layers sit in Vulkan VRAM while amber waves sweep active MoE experts.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Lessons Learnt -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. FIVE LESSONS LEARNT</h2>
+        <span class="section__kicker">HARDWARE, MODELS &amp; OPS</span>
+      </div>
+      <div class="stack">
+        <div class="pane pane--error">
+          <div class="pane__bar pane__bar--error"><span>LESSON_01 // GPU DIAGNOSTICS</span><span class="status-err">[SILENT FALLBACK]</span></div>
+          <div class="pane__body">
+            <h3 class="text-err">Verify GPU Offload in Logs, Never Assume It</h3>
+            <p>
+              On CachyOS (Arch Linux) with an RX 9060 XT (RDNA4 / <code>gfx1200</code>), Ollama saw the GPU at startup but silently fell back to CPU. ROCm reported <code>0 VRAM</code> and logged <code>offloaded 0/35 layers to GPU</code>.
+            </p>
+            <p>
+              Forcing Vulkan with <code>OLLAMA_VULKAN=1</code> and enabling flash attention solved it immediately. Better yet, <code>scripts/run-gemma4.sh</code> now runs a quick smoke prompt and greps <code>/tmp/ollama.log</code> to prove GPU offload.
+            </p>
+<pre><code># Force Vulkan backend on RDNA4 (gfx1200)
+OLLAMA_VULKAN=1 OLLAMA_FLASH_ATTENTION=1 OLLAMA_NUM_PARALLEL=1 ollama serve
+
+# Confirm offload directly from logs
+grep -oP "offloaded \K[0-9]+/[0-9]+" /tmp/ollama.log | tail -1
+# Expected: 35/35</code></pre>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_02 // 16GB VRAM BUDGET</span><span class="status-ok">[MOE SWEET SPOT]</span></div>
+          <div class="pane__body">
+            <h3>Mixture-of-Experts Beats Dense Models on 16GB Cards</h3>
+            <p>
+              On a 16GB card, model architecture matters more than raw parameter count. Dense <code>gemma4:31b</code> sits right on the VRAM cliff and spills into system RAM.
+            </p>
+            <p>
+              By contrast, <code>gemma4:26b</code> is a Mixture-of-Experts model with only ~3.8B active parameters per pass. It stays fast inside 16GB VRAM with headroom for long coding context.
+            </p>
+            <div class="ttable-wrap">
+              <table class="ttable">
+                <thead>
+                  <tr>
+                    <th>Menu Option</th>
+                    <th>Ollama Model ID</th>
+                    <th>VRAM</th>
+                    <th>Best Fit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1 (Default)</strong></td>
+                    <td><code>gemma4:26b</code></td>
+                    <td>~14 to 16 GB</td>
+                    <td>Best balance of speed and quality via MoE (~3.8B active).</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2 (Fast)</strong></td>
+                    <td><code>gemma4:e4b</code></td>
+                    <td>~6 to 10 GB</td>
+                    <td>Quick iteration and lightweight boilerplate generation.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3 (QAT)</strong></td>
+                    <td><code>hf.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf:Q4_0</code></td>
+                    <td>~15 GB</td>
+                    <td>Quantization-Aware Training preserves quality at tighter size.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4 (1M Ctx)</strong></td>
+                    <td><code>hf.co/empero-ai/Qwythos-9B-Claude-Mythos-5-1M-GGUF:Q5_K_M</code></td>
+                    <td>~7 GB</td>
+                    <td>Fast 9B fine-tune with 1M context for large repo dumps.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_03 // LINUX SCRIPTING EDGES</span><span class="status-ok">[OPERATIONS]</span></div>
+          <div class="pane__body">
+            <h3>Automate the Annoying Edge Cases Early</h3>
+            <p>
+              Every commit in <code>gemma-local</code> came from hitting a real friction point during daily use. Polishing those sharp edges turns a quick hack into a dependable daily tool.
+            </p>
+            <ul class="tlist">
+              <li><strong>Systemd vs Background Process:</strong> Calling <code>pkill</code> fails if Arch started Ollama via systemd. The <code>--stop</code> handler checks <code>systemctl is-active ollama</code> first before falling back to <code>pkill</code>.</li>
+              <li><strong>Exact Model Matching:</strong> Matching only the family name <code>gemma4</code> caused false hits across variants. The script now checks the exact variant string before skipping <code>ollama pull</code>.</li>
+              <li><strong>Safe Config Merging:</strong> Overwriting <code>~/.config/opencode/config.json</code> wiped MCP settings. Using a small Python snippet merges provider and MCP blocks cleanly without losing existing entries.</li>
+              <li><strong>HuggingFace Pull Guard:</strong> Pulling <code>hf.co/</code> GGUF models needs a recent Ollama release. The script checks <code>ollama --version</code> and warns early instead of failing mid-download.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_04 // TOOLING INTEGRATION</span><span class="status-ok">[OPENCODE + MCP]</span></div>
+          <div class="pane__body">
+            <h3>Pair Local Models With Live MCP Docs</h3>
+            <p>
+              Local weights go stale fast on fast-moving SDKs and frameworks. Wiring OpenCode's local Ollama provider to MCP servers bridges that gap without paying cloud inference bills.
+            </p>
+            <ul class="tlist">
+              <li><strong>Context7:</strong> Fetches current framework documentation over <code>npx</code> with zero API keys.</li>
+              <li><strong>GitHub MCP:</strong> Searches issues, pull requests, and code directly from the OpenCode TUI.</li>
+              <li><strong>Google Dev Knowledge:</strong> Grounds GCP questions against live Google developer documentation.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pane pane--amber">
+          <div class="pane__bar pane__bar--amber"><span>LESSON_05 // WORKFLOW STRATEGY</span><span class="status-warn">[HYBRID]</span></div>
+          <div class="pane__body">
+            <h3 class="text-amber">Local vs Cloud Is Not an "Or" Conversation, It's an "And"</h3>
+            <p>
+              Local inference doesn't replace frontier cloud coding agents, and it doesn't need to. Match the model to the task so you save budget without sacrificing delivery speed.
+            </p>
+            <div class="ttable-wrap">
+              <table class="ttable">
+                <thead>
+                  <tr>
+                    <th>Workload</th>
+                    <th>Recommended Stack</th>
+                    <th>Why</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Private code, boilerplate, quick Q&amp;A</td>
+                    <td><strong>Gemma 4 Local + OpenCode</strong></td>
+                    <td>Zero API cost, full privacy, instant local iteration.</td>
+                  </tr>
+                  <tr>
+                    <td>Complex multi-file autonomous refactors</td>
+                    <td><strong>Frontier Cloud Agent (Claude Code)</strong></td>
+                    <td>Stronger multi-step run, debug, and fix loops.</td>
+                  </tr>
+                  <tr>
+                    <td>Huge codebase dumps (&gt;200K tokens)</td>
+                    <td><strong>Gemini Pro (1M context)</strong></td>
+                    <td>Production 1M context window without local VRAM spillover.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. RUN IT ON ARCH / RDNA4</h2>
+        <span class="section__kicker">QUICK START</span>
+      </div>
+      <div class="grid-2">
+        <div class="pane">
+          <div class="pane__bar"><span>CMD // LAUNCH OR STOP</span><span class="status-ok">[BASH]</span></div>
+          <div class="pane__body">
+<pre><code>git clone https://github.com/dgulli/gemma-local.git
+cd gemma-local
+./scripts/run-gemma4.sh
+
+# Skip the interactive menu:
+GEMMA4_MODEL=gemma4:e4b ./scripts/run-gemma4.sh
+
+# Clean shutdown (handles systemd + manual):
+./scripts/run-gemma4.sh --stop</code></pre>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>TAKEAWAY // BOTTOM LINE</span><span class="status-ok">[SUMMARY]</span></div>
+          <div class="pane__body">
+            <p>
+              Don't trust default GPU backends on new silicon. Force Vulkan when ROCm stalls, measure actual offloaded layers, and keep local MoE models beside your cloud agents.
+            </p>
+            <div style="margin-top:auto;">
+              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/gemma-local" target="_blank" rel="noopener">[ INSPECT GEMMA-LOCAL ON GITHUB → ]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tfooter">
+    <div class="wrap tfooter__inner">
+      <span>STATUS: <span class="status-ok">[OK]</span> // ENTRY 06 // GEMMA-LOCAL</span>
+      <div class="tfooter__links">
+        <a href="my-ai-team.html">[ PREV: MYAITEAM ]</a>
+        <a href="./">[ INDEX ]</a>
+        <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="forge-3d.js"></script>
+</body>
+</html>
