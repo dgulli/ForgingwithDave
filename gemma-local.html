@@ -92,7 +92,7 @@ grep -oP "offloaded \K[0-9]+/[0-9]+" /tmp/ollama.log | tail -1</code></pre>
               A common misconception with Mixture-of-Experts models is that fewer active parameters mean lower VRAM usage. They don't: all 26B weights still need memory to sit resident.
             </p>
             <p>
-              On a 16GB RX 9060 XT, <code>gemma4:26b</code> (~18 GB) generates fast because only ~3.8B parameters activate per pass. Still, some layers can spill into 32GB DDR5-6000. Commit <code>de1b64c</code> updated <code>run-gemma4.sh</code> to treat mostly-offloaded runs as normal instead of alarming.
+              On a 16GB RX 9060 XT, <code>gemma4:26b</code> (~18 GB) keeps active compute low (~3.8B active parameters per pass). Still, some layers can spill into 32GB DDR5-6000. Commit <code>de1b64c</code> updated <code>run-gemma4.sh</code> to treat mostly-offloaded runs as normal instead of alarming.
             </p>
             <div class="ttable-wrap">
               <table class="ttable">
@@ -217,7 +217,7 @@ grep -oP "offloaded \K[0-9]+/[0-9]+" /tmp/ollama.log | tail -1</code></pre>
           <div class="pane__bar"><span>LIMITS // OPEN ITEMS IN CLAUDE.MD</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Benchmarks Not Published Yet:</strong> <code>CLAUDE.md</code> still tracks end-to-end <code>gemma4:26b</code> Vulkan offload counts, tokens/sec, TTFT, and peak VRAM at 8K, 32K, and 128K context as open items.</li>
+              <li><strong>Open Validation &amp; Benchmarks:</strong> <code>CLAUDE.md</code> still tracks validating full <code>gemma4:26b</code> Vulkan offload counts as an open item. Tokens/sec, TTFT, and peak VRAM at 8K, 32K, and 128K context also remain unmeasured.</li>
               <li><strong>Default Context Length:</strong> <code>run-gemma4.sh</code> doesn't pass an explicit <code>num_ctx</code> override yet, so Ollama uses its default context window unless configured.</li>
               <li><strong>Driver Sensitivity:</strong> RDNA4 (<code>gfx1200</code>) ROCm support changes rapidly across Mesa, kernel, and Ollama releases; verify whether <code>OLLAMA_VULKAN=1</code> is still needed on newer versions.</li>
             </ul>

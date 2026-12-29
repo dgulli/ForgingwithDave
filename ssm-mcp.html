@@ -65,10 +65,10 @@
         <div class="pane__bar"><span>CONTEXT // PROBLEM STATEMENT</span><span>[FIELD NOTE]</span></div>
         <div class="pane__body">
           <p>
-            When I started <code>SSM_MCP</code> in September 2025, enterprise GCP teams hosting private repos in Secure Source Manager had no native MCP integration for Gemini CLI.
+            When I started <code>SSM_MCP</code> in August 2025, enterprise GCP teams hosting private repos in Secure Source Manager had no native MCP integration for Gemini CLI.
           </p>
           <p>
-            Google now documents a managed Secure Source Manager MCP server at <code>https://securesourcemanager.LOCATION.rep.googleapis.com/mcp</code> with scoped toolset routes (<code>/repository</code>, <code>/pull_request</code>, <code>/iam</code>). For most teams starting today, use Google's managed server first.
+            Google now documents a managed Secure Source Manager MCP server at <code>https://securesourcemanager.LOCATION.rep.googleapis.com/mcp</code> with domain toolset routes (<code>/repository</code>, <code>/pull_request</code>, <code>/branch_rule</code>, <code>/code_review</code>, <code>/hook</code>, <code>/instance</code>). For most teams starting today, use Google's managed server first.
           </p>
           <p>
             Building a custom server still taught sharp lessons about local auth, tool granularity, scope limits, and open-source history cleanup.
@@ -179,7 +179,7 @@
               FastMCP 2.0 handled streamable HTTP transport for Gemini CLI, async tool registration, and Pydantic argument validation cleanly. That saved days of wire-protocol glue.
             </p>
             <p>
-              Here's a real example from <code>ssm_mcp/tools/pull_requests.py</code> showing the decorator and structured error wrapper pattern:
+              Here's an abridged snippet from <code>ssm_mcp/tools/pull_requests.py</code> showing the decorator and structured error wrapper pattern:
             </p>
 <pre><code>@server.tool()
 @handle_ssm_errors("list_pull_requests", is_read_only=True)
@@ -257,7 +257,7 @@ e48d032 chore: clean up BFG artifacts
           <div class="pane__body">
             <ul class="tlist tlist--amber">
               <li><strong>No Retry Loop Yet:</strong> <code>max_retries</code> is parsed in <code>config.py</code>, but transient <code>429</code>/<code>503</code> retries aren't executed in <code>client.py</code>.</li>
-              <li><strong>Schema Bloat:</strong> Exposing 52 tools burns context tokens; a v2 should split read-only and write toolsets like Google's managed server does.</li>
+              <li><strong>Schema Bloat:</strong> Exposing 52 tools burns context tokens; a v2 should split toolsets by domain like Google's managed server does.</li>
               <li><strong>Broad Default Scope:</strong> Requests <code>cloud-platform</code>; rely on IAM roles and human approval for write tools.</li>
             </ul>
           </div>

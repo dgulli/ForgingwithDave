@@ -168,14 +168,14 @@
             Fabric modules save boilerplate by bundling project creation, API enablement, service-account bindings, and Shared VPC attachment behind one tested interface instead of 15 raw <code>google_*</code> resources:
           </p>
 <pre><code>module "app_project" {
-  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v34.1.0"
+  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v61.0.0"
   billing_account = var.billing_account_id
   name            = "payments-api-prod"
   parent          = var.folder_ids["prod"]
   services        = ["run.googleapis.com", "spanner.googleapis.com", "secretmanager.googleapis.com"]
   shared_vpc_service_config = {
     host_project = var.host_project_ids["prod"]
-    service_identity_iam = {
+    service_agent_iam = {
       "roles/compute.networkUser" = ["cloudrun"]
     }
   }

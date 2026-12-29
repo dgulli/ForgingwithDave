@@ -97,13 +97,13 @@ name: gcp-jenny
 tools: gcloud, terraform, kubectl, docker, gh, curl, jq
 ---
 
-# AFTER (commit 9459f7c: valid Claude Code tools, file-read-only auditor)
+# AFTER (commit 9459f7c: valid Claude Code tools, no Edit/Write tools on auditors)
 ---
 name: gcp-jenny
 tools: Bash, Read, Grep, Glob
 ---</code></pre>
             <p>
-              Fixing all 14 files let us enforce a real boundary too. Builders receive <code>Bash, Read, Edit, Write, Grep, Glob</code>, while all four QA auditors omit <code>Edit</code> and <code>Write</code> so they can inspect without silently patching files.
+              Fixing all 14 files also clarifies each agent's tool surface. Builders receive <code>Bash, Read, Edit, Write, Grep, Glob</code>, while all four QA auditors omit <code>Edit</code> and <code>Write</code> (keeping <code>Bash</code> for live CLI verification).
             </p>
           </div>
         </div>
@@ -199,7 +199,7 @@ tools: Bash, Read, Grep, Glob
             <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
             <div class="viz-hud__legend">
               <span class="status-ok">[GREEN] INNER BUILDER RING</span>
-              <span class="status-warn">[AMBER] OUTER READ-ONLY QA AUDITORS</span>
+              <span class="status-warn">[AMBER] OUTER QA AUDITORS (NO EDIT/WRITE)</span>
             </div>
           </div>
           <div class="viz-fallback">
@@ -220,7 +220,7 @@ tools: Bash, Read, Grep, Glob
           <div class="pane__bar"><span>LIMITS // REAL CONSTRAINTS</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Bash Can Still Mutate:</strong> Omitting <code>Edit</code> and <code>Write</code> prevents file edits, but auditors still hold <code>Bash</code> to run <code>gcloud</code> checks. Enforce read-only IAM credentials in your shell.</li>
+              <li><strong>Bash Can Still Mutate:</strong> Auditors are NOT strictly read-only. Omitting <code>Edit</code> and <code>Write</code> removes direct file-edit tools, but <code>Bash</code> can still write files or mutate cloud state unless restricted by shell and IAM permissions.</li>
               <li><strong>No Hard Loop Gate:</strong> <code>APPROVED</code> and <code>REJECTED</code> are prompt conventions, not enforced CI hooks. You or an outer orchestrator must stop the loop.</li>
               <li><strong>Same-Model Correlation:</strong> When builder and auditor use the same model family, independence comes from a fresh context and live CLI checks. Cross-model reviews (e.g., Gemini building, Claude reviewing) catch more blind spots.</li>
               <li><strong>No Measured Baseline Yet:</strong> I haven't published catch-rate or token-cost benchmarks against a single-agent baseline.</li>

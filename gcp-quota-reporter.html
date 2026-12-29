@@ -157,7 +157,7 @@ gcp-quota-reporter simulate \
               On Cloud Run services, cleanup is NOT guaranteed. Default request-based billing throttles CPU as soon as the HTTP response finishes. Even with <code>--no-cpu-throttling</code>, idle instances can shut down within 15 minutes, and <code>SIGTERM</code> allows only 10 seconds (far too short to delete a GKE cluster).
             </p>
             <p>
-              Run hosted GKE discovery on <strong>Cloud Run Jobs</strong> instead of an HTTP service background task. Otherwise you risk orphaning a billable cluster.
+              Run hosted GKE discovery on <strong>Cloud Run Jobs</strong> instead of an HTTP service background task. Otherwise you risk orphaning a billable cluster. Note that the shipped <code>Dockerfile</code> omits the <code>gcloud</code> CLI, so a Cloud Run Job needs a custom image with <code>gcloud</code> installed.
             </p>
           </div>
         </div>
@@ -191,8 +191,8 @@ gcp-quota-reporter simulate \
                   </tr>
                   <tr>
                     <td><strong>Transient Retries</strong></td>
-                    <td>Tenacity retries <code>429</code>/<code>503</code> per project (<code>client.py</code>).</td>
-                    <td>Smooths over Cloud Monitoring burst throttles.</td>
+                    <td>Tenacity retries <code>429</code>/<code>503</code> on service listing and Monitoring calls (<code>client.py</code>).</td>
+                    <td>Smooths burst throttles, though per-service quota calls are caught and skipped before Tenacity sees them.</td>
                   </tr>
                   <tr>
                     <td><strong>Pub/Sub Fan-Out</strong></td>
@@ -249,7 +249,7 @@ gcp-quota-reporter simulate \
           <div class="pane__bar"><span>LIMITS // REAL EDGE CASES IN CODE</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Possible False Green in CI:</strong> <code>_list_all_quotas</code> logs and skips per-service errors (<code>client.py:103</code>). If one service fails, <code>check</code> can still exit <code>0</code> unless you inspect stderr warnings.</li>
+              <li><strong>Possible False Green in CI:</strong> <code>_list_all_quotas</code> catches and skips per-service errors (including <code>429</code>/<code>503</code>) before Tenacity retries them (<code>client.py:108</code>). Check stderr warnings rather than trusting exit code <code>0</code> alone.</li>
               <li><strong>Sequential Org Scans:</strong> <code>get_quotas_for_projects</code> iterates projects sequentially. On a 500-project org, scans are slow and can hit your own Monitoring/Quotas read rate limits.</li>
               <li><strong>Quota Is Not Capacity:</strong> Passing quota checks never guarantees physical stock (such as GPU or N4 availability in a zone).</li>
               <li><strong>Non-Linear Scaling:</strong> GKE autoscaling and surge upgrades don't scale strictly linearly with <code>--multiplier</code>; add buffer headroom.</li>

@@ -93,7 +93,7 @@
         </div>
         <div class="pane__body">
           <p class="text-dim" style="font-size:0.9rem;">
-            Every step below runs before your MCP tool container ever sees an HTTP request.
+            Steps 1 through 4 run before your MCP tool container executes Step 5.
           </p>
           <div class="stack" style="gap:0;">
             <div class="step-row">
@@ -178,7 +178,7 @@
               <div class="pane__bar pane__bar--amber"><span>ROLE // ROLES/RUN.INVOKER</span><span class="status-warn">[3 PERMS]</span></div>
               <div class="pane__body" style="padding:14px;gap:6px;">
                 <div style="font-size:1.3rem;font-weight:800;color:var(--secondary);">3 PERMISSIONS</div>
-                <p class="text-dim" style="font-size:0.84rem;">Invokes services plus runs and cancels Cloud Run Jobs. Common default, slightly broader.</p>
+                <p class="text-dim" style="font-size:0.84rem;">Invokes services and instances, and runs Cloud Run Jobs. Common default, slightly broader.</p>
               </div>
             </div>
 
@@ -259,26 +259,24 @@
           <div class="pane__bar"><span>CODE // DYNAMIC OIDC HEADER PROVIDER (PYTHON)</span><span>[AUTO-REFRESH]</span></div>
           <div class="pane__body">
             <p>
-              Don't bake a <code>gcloud auth print-identity-token</code> string into an env var; it expires in 60 minutes. Fetch fresh ID tokens dynamically via <code>google-auth</code> using the attached runtime service account:
+              Don't bake a <code>gcloud auth print-identity-token</code> string into an env var; it expires in 60 minutes. Wire an ADK <code>header_provider</code> that mints fresh tokens without blocking the async event loop:
             </p>
-<pre><code>import httpx
+<pre><code>import asyncio
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
+from google.adk.tools.mcp_tool import McpToolset, StreamableHTTPConnectionParams
 
 CLOUD_RUN_URL = "https://mcp-toolbox-xxxx-ts.a.run.app"
 
-class CloudRunOIDCAuth(httpx.Auth):
-    def __init__(self, audience: str) -> None:
-        self.audience = audience
-        self._request = Request()
+async def oidc_headers(_readonly_context):
+    # Offload synchronous metadata-server token fetch off the async loop
+    token = await asyncio.to_thread(id_token.fetch_id_token, Request(), CLOUD_RUN_URL)
+    return {"Authorization": f"Bearer {token}"}
 
-    def auth_flow(self, request: httpx.Request):
-        # Fetches a fresh Google-signed OIDC token from the runtime metadata server
-        token = id_token.fetch_id_token(self._request, self.audience)
-        request.headers["Authorization"] = f"Bearer {token}"
-        yield request
-
-# Pass this httpx.Auth (or header factory) into your ADK MCPToolset HTTP client</code></pre>
+toolset = McpToolset(
+    connection_params=StreamableHTTPConnectionParams(url=f"{CLOUD_RUN_URL}/mcp"),
+    header_provider=oidc_headers,
+)</code></pre>
           </div>
         </div>
 
@@ -287,6 +285,7 @@ class CloudRunOIDCAuth(httpx.Auth):
             <div class="pane__bar pane__bar--amber"><span>CMD_01 // DEPLOY CLOUD RUN</span><span class="status-warn">[AUTH REQ]</span></div>
             <div class="pane__body">
 <pre><code>gcloud run deploy mcp-toolbox \
+  --image=australia-southeast1-docker.pkg.dev/PROJECT/REPO/mcp-toolbox:TAG \
   --region=australia-southeast1 \
   --no-allow-unauthenticated \
   --ingress=internal \
