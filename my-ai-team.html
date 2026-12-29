@@ -201,10 +201,76 @@ uv run myaiteam-agy audit "Verify least-privilege IAM and test coverage" \
       </div>
     </section>
 
-    <!-- 03. Interactive 3D Topology -->
+    <!-- 03. Why Antigravity SDK vs ADK -->
     <section class="section boot" style="--d:3">
       <div class="section__head">
-        <h2>// 03. DUAL-RING TOPOLOGY (3D)</h2>
+        <h2>// 03. WHY ANTIGRAVITY SDK VS GOOGLE ADK</h2>
+        <span class="section__kicker">CODING HARNESS VS APPLICATION RUNTIME</span>
+      </div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>ARCHITECTURE // PICKING THE RIGHT GOOGLE SDK</span><span class="status-warn">[AND, NOT OR]</span></div>
+        <div class="pane__body">
+          <h3 class="text-amber">It's Not an "Or" Conversation, It's an "And"</h3>
+          <p>
+            Google ships two Python agent SDKs: the <strong>Google Antigravity SDK</strong> (<code>google-antigravity</code>) and the <strong>Agent Development Kit</strong> (<code>google-adk</code>). They solve different engineering jobs.
+          </p>
+          <p>
+            The Antigravity SDK is a batteries-included coding and workspace harness. It bundles a compiled Go local harness, built-in file and shell tools, context compaction, and declarative runtime tool policies.
+          </p>
+          <p>
+            ADK is a production application framework. It deploys customer-facing or internal agents to Vertex AI Agent Engine and Cloud Run, with managed sessions, A2A protocols, and custom tools.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Google Antigravity SDK</th>
+                  <th>Google ADK</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Sweet Spot</strong></td>
+                  <td>Coding agents, repo audits, Terraform/CI pipelines, developer tooling.</td>
+                  <td>Customer-facing and enterprise business agents (compliance, search, support).</td>
+                </tr>
+                <tr>
+                  <td><strong>Built-In Tools</strong></td>
+                  <td>File view/edit/create, grep, glob, shell, subagents, workflows out of the box.</td>
+                  <td>You wire custom Python/MCP tools; no coding-harness file tools bundled.</td>
+                </tr>
+                <tr>
+                  <td><strong>Runtime Guardrails</strong></td>
+                  <td>Declarative <code>hooks.policy</code> rules with argument-level <code>when=</code> predicates.</td>
+                  <td>Callbacks, plugins, and Cloud Run / IAM service boundaries.</td>
+                </tr>
+                <tr>
+                  <td><strong>Deployment Target</strong></td>
+                  <td>Local workstation, CI runners, or headless dev automation (ships Go binary).</td>
+                  <td>Vertex AI Agent Engine, Cloud Run, GKE, and multi-tenant HTTP/A2A APIs.</td>
+                </tr>
+                <tr>
+                  <td><strong>Offline Local Models</strong></td>
+                  <td>Native <code>LiteRTAgentConfig</code> for local Gemma 4 workflows.</td>
+                  <td>Supports LiteLLM / local model endpoints via model adapters.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="tlist tlist--amber">
+            <li><strong>Pick Antigravity SDK When:</strong> The agent works on a codebase or cloud repo. You get workspace tools, subagent capability allowlists, and shell-command policies without writing harness plumbing.</li>
+            <li><strong>Pick ADK When:</strong> The agent <em>is</em> the deployed service. You need Vertex AI Agent Engine hosting, persistent multi-user sessions, and clean Cloud Run microservices.</li>
+            <li><strong>How MyAITeam Uses Both:</strong> The <code>agy/</code> runner uses Antigravity SDK to build and audit repos locally or in CI. Meanwhile, the <code>adk-python-engineer</code> persona helps you ship production ADK services.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Interactive 3D Topology -->
+    <section class="section boot" style="--d:4">
+      <div class="section__head">
+        <h2>// 04. DUAL-RING TOPOLOGY (3D)</h2>
         <span class="section__kicker">BUILDERS VS AUDITORS</span>
       </div>
       <div class="pane viz-pane">
@@ -231,10 +297,10 @@ uv run myaiteam-agy audit "Verify least-privilege IAM and test coverage" \
       </div>
     </section>
 
-    <!-- 04. Known Limits & When Not to Use -->
-    <section class="section boot" style="--d:4">
+    <!-- 05. Known Limits & When Not to Use -->
+    <section class="section boot" style="--d:5">
       <div class="section__head">
-        <h2>// 04. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
+        <h2>// 05. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
         <span class="section__kicker">HONEST BOUNDARIES</span>
       </div>
       <div class="grid-2">
