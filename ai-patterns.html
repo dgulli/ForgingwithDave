@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AIPATTERNS // ENTERPRISE AGENT ARCHITECTURE FOR REGULATED GCP</title>
-  <meta name="description" content="Field notes from building AIPatterns (commit 121d65f): 13 Terraform modules, 5 ADK 2.x archetypes, perimeter-first SPIFFE VPC-SC sequencing, FinOps attribution gaps, and doc/code audits.">
+  <meta name="description" content="Field notes from building AIPatterns (commit 2ed34dc): 13 Terraform modules pinned to ~> 7.0, perimeter-first SPIFFE VPC-SC bootstrap, FinOps labels, doc/code audits, and Google ADK vs Antigravity Python SDK.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -25,7 +25,7 @@
         <a class="tbtn" href="gcp-quota-reporter.html">[ PREV: QUOTA REPORTER ]</a>
         <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
         <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
-        <a class="tbtn" href="https://github.com/dgulli/AIPatterns" target="_blank" rel="noopener">[ REPO ]</a>
+        <a class="tbtn" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ REPO ]</a>
       </nav>
     </div>
   </header>
@@ -48,8 +48,8 @@
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">TERRAFORM (13 MODULES) · ADK 2.X · AGENT GATEWAY · MODEL ARMOR · VPC-SC</strong></span>
-          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 121D65F (PUBLIC MAIN) · 283 PASSED, 15 SKIPPED</strong></span>
-          <span>SOURCE: <a href="https://github.com/dgulli/AIPatterns" target="_blank" rel="noopener">GITHUB.COM/DGULLI/AIPATTERNS</a></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 2ED34DC (CI RUN 52461909586 · 292 PASSED)</strong></span>
+          <span>SOURCE: <a href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">GITHUB.COM/DGULLI/AIPATTERNS</a></span>
         </div>
       </div>
     </header>
@@ -61,13 +61,13 @@
         <span class="section__kicker">PROTOTYPES VS REGULATED LANDINGS</span>
       </div>
       <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // TWO-LAYER ARCHITECTURE</span><span>[COMMIT 121D65F]</span></div>
+        <div class="pane__bar"><span>CONTEXT // TWO-LAYER ARCHITECTURE</span><span>[COMMIT 2ED34DC]</span></div>
         <div class="pane__body">
           <p>
             Most agent demos stop at a local Python script calling an LLM. Regulated financial teams need private networking, per-agent identities, content inspection, cost labels, and CI gates before security signs off.
           </p>
           <p>
-            I built <code>AIPatterns</code> as a personal non-production reference catalog split into two layers. <strong>Layer 1 (AI Platform)</strong> holds 13 Terraform modules and CI guardrails; six modules pin <code>hashicorp/google ~&gt; 7.0</code> while seven omit a version constraint. <strong>Layer 2 (AI Catalog)</strong> holds six ADK 2.x workflow templates, five archetypes, and FastAPI/MCP integrations.
+            I built <code>AIPatterns</code> as a personal non-production reference catalog split into two layers. <strong>Layer 1 (AI Platform)</strong> holds 13 Terraform modules (all pinned to <code>hashicorp/google ~&gt; 7.0</code>) and CI guardrails. <strong>Layer 2 (AI Catalog)</strong> holds six ADK 2.x workflow templates, five archetypes, and FastAPI/MCP integrations.
           </p>
           <p>
             <strong>Region note up front:</strong> this repo targets <code>us-central1</code> plus <code>--model-location global</code> for <code>gemini-3.8-flash</code>. Full Model Armor (including Malicious URI checks), Agent Gateway, and Memory Bank aren't uniform across every region yet. Regulated Australian workloads must adapt region choices to their APRA data residency assessment.
@@ -103,7 +103,7 @@
     <section class="section boot" style="--d:2">
       <div class="section__head">
         <h2>// 02. FIVE LESSONS LEARNT</h2>
-        <span class="section__kicker">SCAR TISSUE FROM DOCS 017 TO 027</span>
+        <span class="section__kicker">SCAR TISSUE FROM DOCS 017 TO 027 + AUDIT FIXES</span>
       </div>
       <div class="stack">
         <div class="pane pane--error">
@@ -117,38 +117,41 @@
               Never deploy agent code first and enable VPC-SC afterward. Google's docs warn that an agent deployed outside a perimeter won't be secured by VPC-SC and keeps public internet access.
             </p>
             <p>
-              Follow the safe sequence instead. Apply the VPC-SC perimeter first, create an identity-only runtime, allowlist its SPIFFE principal in <code>agent_identity_principals</code>, then deploy code via <code>client.runtimes.update()</code>. Note that <code>scripts/deploy_agent.py</code> can't do this yet because it always calls <code>runtimes.create()</code>. Alternatively, VPC-SC ingress rules accept a broader <code>principalSet://</code> for agent identities if you accept coarser access.
+              Commit <code>2ed34dc</code> fixed <a href="https://github.com/dgulli/aipatterns/blob/2ed34dc/docs/017-vpc-sc-spiffe-principal.md" target="_blank" rel="noopener">docs/017-vpc-sc-spiffe-principal.md</a>, <a href="https://github.com/dgulli/aipatterns/blob/2ed34dc/docs/technical-overview/08-security.md" target="_blank" rel="noopener">08-security.md</a>, and <code>scripts/deploy_agent.py</code> to enforce the safe sequence:
             </p>
+<pre><code># 1. Apply VPC-SC perimeter first (agent_identity_principals = [])
+# 2. Mint an identity-only runtime inside the perimeter (no agent code yet)
+uv run python scripts/deploy_agent.py --project-id $PROJECT --identity-only
+#    -> prints RESOURCE_NAME and EFFECTIVE_IDENTITY (SPIFFE principal)
+
+# 3. Allowlist the SPIFFE principal in tfvars (or use principalSet://) and re-apply Terraform
+# 4. Push agent code in place via client.runtimes.update() to keep the allowlisted identity
+uv run python scripts/deploy_agent.py --project-id $PROJECT \
+  --agent-dir src/archetypes/research --update-resource-name "$RESOURCE_NAME"</code></pre>
             <p>
-              Watch for lifecycle churn too: recreating an agent mints a new SPIFFE principal and breaks your allowlist until you re-apply Terraform. Note that <a href="https://github.com/dgulli/AIPatterns/blob/121d65f/docs/017-vpc-sc-spiffe-principal.md" target="_blank" rel="noopener">docs/017-vpc-sc-spiffe-principal.md</a> in commit <code>121d65f</code> still shows the unsafe post-deploy order and needs updating to match this sequence.
+              Watch for lifecycle churn too: recreating a runtime mints a new SPIFFE principal and breaks per-agent allowlists. <code>deploy_agent.py</code> also now rejects mutually exclusive <code>--network-attachment</code> and gateway flags up front, directing gateway-governed private egress to an <code>AgentConnectivityTemplate</code>.
             </p>
           </div>
         </div>
 
         <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // FINOPS ATTRIBUTION</span><span class="status-warn">[LEGACY PATCH]</span></div>
+          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // FINOPS ATTRIBUTION</span><span class="status-warn">[DEPLOY + BACKFILL]</span></div>
           <div class="pane__body">
             <h3 class="text-amber">Retire SDK Workarounds Quickly and Don't Overclaim Cost Attribution</h3>
             <p>
-              Without consistent resource labels, Cloud Billing exports dump every agent's spend into one opaque bucket. <a href="https://github.com/dgulli/AIPatterns/blob/121d65f/docs/027-finops-cost-attribution.md" target="_blank" rel="noopener">docs/027-finops-cost-attribution.md</a> defined standard labels (<code>team</code>, <code>environment</code>, <code>cost-center</code>, <code>business-unit</code>) for Terraform and deployed runtimes.
+              Without consistent resource labels, Cloud Billing exports dump every agent's spend into one opaque bucket. <a href="https://github.com/dgulli/aipatterns/blob/2ed34dc/docs/027-finops-cost-attribution.md" target="_blank" rel="noopener">docs/027-finops-cost-attribution.md</a> defined standard labels (<code>team</code>, <code>environment</code>, <code>cost-center</code>, <code>business-unit</code>) for Terraform and deployed runtimes.
             </p>
             <p>
-              Earlier Vertex AI SDK releases lacked a <code>labels</code> argument on creation, so <code>scripts/label_agent.py</code> patched runtimes post-deploy. That gap is now closed: <code>AgentEngineConfig</code> supported <code>labels</code> by SDK <code>v1.123.0</code>, and this repo already requires <code>&gt;=1.156.0</code>.
+              Earlier Vertex AI SDK releases lacked a <code>labels</code> argument on creation, so <code>scripts/label_agent.py</code> patched runtimes post-deploy. Since <code>AgentEngineConfig</code> supported <code>labels</code> by SDK <code>v1.123.0</code> (and this repo requires <code>&gt;=1.156.0</code>), commit <code>2ed34dc</code> wired repeatable <code>--label key=value</code> flags straight into <code>deploy_agent.py</code>:
             </p>
-<pre><code># Historical workaround in scripts/label_agent.py
-# Prefer passing labels directly in AgentEngineConfig / runtimes.create() on SDK >=1.123.0
-url = (
-    f"https://{region}-aiplatform.googleapis.com/v1"
-    f"/projects/{project}/locations/{region}/reasoningEngines/{agent_id}"
-)
-response = httpx.patch(
-    url,
-    headers={"Authorization": f"Bearer {credentials.token}"},
-    params={"updateMask": "labels"},
-    json={"labels": labels},
-)</code></pre>
+<pre><code># Preferred path in commit 2ed34dc: pass labels at deploy time (AgentRuntimeConfig.labels)
+uv run python scripts/deploy_agent.py --project-id $PROJECT \
+  --agent-dir src/archetypes/research \
+  --label team=platform --label environment=staging --label cost-center=cc-4201
+
+# scripts/label_agent.py now stays strictly as a standalone backfill/re-label helper</code></pre>
             <p>
-              Resource labels alone also leave big billing gaps. Nothing in <code>src/</code> attaches per-request labels to Gemini calls, and no CI workflow runs <code>label_agent.py</code>. The Pattern C Cloud Run module also stays commented out in <code>dev</code> and <code>staging</code>.
+              Resource labels alone still leave real billing gaps. Nothing in <code>src/</code> attaches per-request labels to Gemini calls, and no CI workflow runs <code>label_agent.py</code>. The Pattern C Cloud Run module also stays commented out in <code>dev</code> and <code>staging</code>.
             </p>
           </div>
         </div>
@@ -158,10 +161,10 @@ response = httpx.patch(
           <div class="pane__body">
             <h3>Verify That Your Guardrails Actually Run Where Your Docs Claim</h3>
             <p>
-              <code>.github/actions/guardrails/pattern_verifier.py</code> parses Python ASTs in CI to block unapproved Gemini models (enforcing <code>APPROVED_MODELS</code> like <code>gemini-3.8-flash</code>) and flag hardcoded secrets.
+              <code>.github/actions/guardrails/pattern_verifier.py</code> parses Python ASTs in CI to block unapproved Gemini models (enforcing <code>APPROVED_MODELS</code> like <code>gemini-3.8-flash</code>) and flag hardcoded secrets. Commit <code>2ed34dc</code> aligned its docstring with those exact AST checks, keeping Model Armor validation separate.
             </p>
             <p>
-              Auditing all 11 technical-overview chapters in <a href="https://github.com/dgulli/AIPatterns/blob/121d65f/docs/024-docs-audit-technical-overview.md" target="_blank" rel="noopener">docs/024-docs-audit-technical-overview.md</a> against source files exposed 12 drift bugs. The deploy workflow had six jobs instead of three, diagrams used stale tool names, and <code>model_armor_check.py</code> ran only locally via <code>security_scan.sh</code>.
+              Auditing all 11 technical-overview chapters in <a href="https://github.com/dgulli/aipatterns/blob/2ed34dc/docs/024-docs-audit-technical-overview.md" target="_blank" rel="noopener">docs/024-docs-audit-technical-overview.md</a> against source files exposed 12 drift bugs. The deploy workflow had six jobs instead of three, diagrams used stale tool names, and <code>model_armor_check.py</code> ran only locally via <code>security_scan.sh</code>.
             </p>
 <pre><code># scripts/ci/security_scan.sh (Model Armor check is skipped if env var is unset)
 if [ -n "${MODEL_ARMOR_TEMPLATE_ID:-}" ]; then
@@ -180,7 +183,7 @@ fi</code></pre>
           <div class="pane__body">
             <h3>Schedule a Dedicated Cleanup Pass Before Publishing</h3>
             <p>
-              Fast spec-driven iteration leaves subtle debt behind. In <a href="https://github.com/dgulli/AIPatterns/blob/121d65f/docs/025-desloppify.md" target="_blank" rel="noopener">docs/025-desloppify.md</a>, I triaged 48 holistic review findings: fixing 21 real issues across five clusters and explicitly rejecting 27 false positives or low-value nits.
+              Fast spec-driven iteration leaves subtle debt behind. In <a href="https://github.com/dgulli/aipatterns/blob/2ed34dc/docs/025-desloppify.md" target="_blank" rel="noopener">docs/025-desloppify.md</a>, I triaged 48 holistic review findings: fixing 21 real issues across five clusters and explicitly rejecting 27 false positives or low-value nits.
             </p>
             <ul class="tlist">
               <li><strong>Typed Boundaries:</strong> Replaced untyped <code>dict[str, Any]</code> returns in <code>headless/handler.py</code> with <code>SyncInvokeResponse | AsyncInvokeResponse</code> and converted validation errors to <code>ValueError</code>.</li>
@@ -192,17 +195,17 @@ fi</code></pre>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>LESSON_05 // ADK 2.X TRANSITION</span><span>[LIVE PYTEST]</span></div>
+          <div class="pane__bar"><span>LESSON_05 // ADK 2.X TRANSITION</span><span>[CI GREEN]</span></div>
           <div class="pane__body">
             <h3>Expect Framework Transition Seams in Fast-Moving Agent SDKs</h3>
             <p>
-              Running the test suite on commit <code>121d65f</code> passes without GCP credentials, and it emits 14 warnings (including 10 ADK deprecation warnings across legacy workflow classes):
+              Commit <code>2ed34dc</code> passed all four GitHub Actions jobs in CI run <code>52461909586</code> (Lint, Terraform Validate, Security Guardrails, Test). All 292 credential-free tests pass while still surfacing ADK 2.x deprecation warnings:
             </p>
 <pre><code>$ uv run pytest tests/ -q
 src/workflows/parallel/agent.py:71: DeprecationWarning:
   SequentialAgent is deprecated in favor of Workflow and will be removed
   in a future version. Workflow cannot yet be used as an LlmAgent sub-agent.
-283 passed, 15 skipped, 14 warnings in 41.08s</code></pre>
+292 passed (credential-free, CI run 52461909586 green)</code></pre>
             <p>
               None of our <code>sequential</code>, <code>parallel</code>, or <code>loop</code> templates nest under an <code>LlmAgent</code>, so that nested sub-agent limit isn't blocking them. I kept both the new ADK 2.0 <code>Workflow</code> graph template (<code>src/workflows/graph/</code>) and the legacy templates side-by-side as migration examples.
             </p>
@@ -240,16 +243,80 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
         </div>
         <div class="pane__body" style="padding:14px 18px;border-top:1px dashed var(--border);">
           <p style="margin:0;font-size:0.88rem;">
-            <strong>Environment reality check:</strong> this diagram shows the combined target architecture rather than one wired environment. In commit <code>121d65f</code>, Agent Gateway sits only in <code>sandbox</code> behind a feature flag (with IAP in <code>DRY_RUN</code>). Meanwhile, <code>module "vpc_sc"</code> stays commented out in <code>dev</code> and <code>staging</code> and absent from <code>sandbox</code>. Google also rejects Pattern B PSC and Agent Gateway on the same agent, though <code>scripts/deploy_agent.py</code> currently allows both flags together.
+            <strong>Environment reality check:</strong> this diagram shows the combined target architecture rather than one wired environment. In commit <code>2ed34dc</code>, Agent Gateway sits only in <code>sandbox</code> behind a feature flag (with IAP in <code>DRY_RUN</code>). Meanwhile, <code>module "vpc_sc"</code> stays commented out in <code>dev</code> and <code>staging</code> and absent from <code>sandbox</code>. Google also rejects Pattern B PSC and Agent Gateway on the same agent, which <code>scripts/deploy_agent.py</code> now enforces before deploy.
           </p>
         </div>
       </div>
     </section>
 
-    <!-- 04. Known Limits & When Not to Use -->
+    <!-- 04. Google ADK vs Antigravity Python SDK -->
     <section class="section boot" style="--d:4">
       <div class="section__head">
-        <h2>// 04. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
+        <h2>// 04. GOOGLE ADK VS ANTIGRAVITY PYTHON SDK</h2>
+        <span class="section__kicker">APPLICATION RUNTIME VS EMBEDDED AGENT HARNESS</span>
+      </div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>ARCHITECTURE // PICKING THE RIGHT SDK</span><span class="status-warn">[AND, NOT OR]</span></div>
+        <div class="pane__body">
+          <h3 class="text-amber">It's Not an "Or" Conversation, It's an "And"</h3>
+          <p>
+            Teams often ask when to use <strong>Google ADK</strong> (<code>google-adk</code>, used here in <code>AIPatterns</code>) versus the <a href="https://github.com/google-antigravity/antigravity-sdk-python" target="_blank" rel="noopener">Antigravity Python SDK</a> (<code>google-antigravity</code>, currently <code>v0.1.24</code> alpha). They target different layers of the stack.
+          </p>
+          <p>
+            <strong>Google ADK</strong> is an application-level, cloud-deployable multi-agent framework built for Gemini Enterprise Agent Platform and Vertex AI Agent Runtime. Pick it for multi-user enterprise agents that need deterministic workflows, managed sessions, A2A federation, SPIFFE Agent Identity, VPC-SC, Model Armor, and Agent Gateway governance.
+          </p>
+          <p>
+            <strong>Antigravity Python SDK</strong> is a programmatic Python interface to the batteries-included Antigravity agent harness. Its PyPI wheel bundles the compiled Go <code>localharness</code> binary over a local WebSocket. It ships built-in file, shell, search, and subagent tools, read-only default policies, hooks, MCP, and streaming thoughts and tool calls.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Google ADK (<code>google-adk</code>)</th>
+                  <th>Antigravity SDK (<code>google-antigravity</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Primary Job</strong></td>
+                  <td>Custom, multi-user enterprise and FSI agents deployed as managed cloud services.</td>
+                  <td>Autonomous coding, repo audits, migrations, CI pipelines, and test harnesses in Python.</td>
+                </tr>
+                <tr>
+                  <td><strong>Runtime Model</strong></td>
+                  <td>Python framework deployed to Vertex AI Agent Runtime, Cloud Run, or GKE.</td>
+                  <td>Local async Python API (<code>Agent</code> -&gt; <code>Conversation</code> -&gt; <code>Connection</code>) backed by bundled Go <code>localharness</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Workflows &amp; Tools</strong></td>
+                  <td><code>Sequential</code>, <code>Parallel</code>, <code>Loop</code>, ADK 2.0 Graph <code>Workflow</code>, plus domain MCP connectors.</td>
+                  <td>Built-in read/write/shell/grep/subagent tools, MCP, hooks, and streaming <code>thoughts</code> / <code>tool_calls</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>State &amp; Governance</strong></td>
+                  <td><code>VertexAiSessionService</code>, <code>VertexAiMemoryBankService</code>, SPIFFE, VPC-SC, Model Armor, Agent Gateway.</td>
+                  <td>Read-only defaults, declarative tool policies, context compaction, plus <code>vertex=True</code> and <code>LiteRTAgentConfig</code>.</td>
+                </tr>
+                <tr>
+                  <td><strong>Where I Use It</strong></td>
+                  <td><code>AIPatterns</code> (this entry): regulated GCP agent archetypes and platform modules.</td>
+                  <td><a href="my-ai-team.html">MyAITeam (Entry 05)</a>: parallel adversarial QA auditors and repo automation.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-bottom:0;">
+            <strong>Practical pairing:</strong> run Antigravity SDK agents in CI to audit Terraform, enforce guardrails, and review PRs. Deploy Google ADK agents inside <code>AIPatterns</code> to serve regulated business users on GCP.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Known Limits & When Not to Use -->
+    <section class="section boot" style="--d:5">
+      <div class="section__head">
+        <h2>// 05. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
         <span class="section__kicker">HONEST BOUNDARIES</span>
       </div>
       <div class="grid-2">
@@ -257,10 +324,10 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
           <div class="pane__bar"><span>LIMITS // CURRENT REPO CONSTRAINTS</span><span class="status-warn">[READ FIRST]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Validation Scope (No Live Stack):</strong> Commit <code>121d65f</code> passed 283 tests without GCP credentials (Python tests, contracts, and <code>terraform validate</code>, which fetches providers if uncached). The 15 skipped tests run Terraform plans requiring credentials, and no combined VPC-SC plus Agent Gateway stack stays deployed.</li>
-              <li><strong>Runbook &amp; Script Fixes Pending:</strong> <code>docs/017-vpc-sc-spiffe-principal.md</code> still shows the unsafe post-deploy VPC-SC order. Also, <code>scripts/deploy_agent.py</code> always calls <code>runtimes.create()</code> instead of <code>runtimes.update()</code> and does not reject mutually exclusive PSC and Agent Gateway flags.</li>
-              <li><strong>Partial Provider Pinning:</strong> Only 6 of 13 Terraform modules declare <code>hashicorp/google ~&gt; 7.0</code>. Validating unpinned modules standalone (like <code>vpc-sc</code>) can pull major version <code>v8.x</code>.</li>
-              <li><strong>Docstring vs Implementation Gap:</strong> <code>pattern_verifier.py</code>'s docstring mentions checking Model Armor references, but its AST code only checks approved models and secret literals.</li>
+              <li><strong>Validation Scope (No Always-On Stack):</strong> Commit <code>2ed34dc</code> passed 292 credential-free tests and all four CI jobs (<code>52461909586</code>). Terraform plan tests still need GCP credentials, and no combined VPC-SC plus Agent Gateway stack stays continuously deployed.</li>
+              <li><strong>Split Environment Wiring:</strong> Agent Gateway stays behind a flag in <code>sandbox</code> (IAP <code>DRY_RUN</code>). Meanwhile, <code>module "vpc_sc"</code> and Pattern C Cloud Run stay commented out in <code>dev</code> and <code>staging</code>.</li>
+              <li><strong>Remaining FinOps &amp; CI Gaps:</strong> Per-request Gemini billing labels aren't wired in <code>src/</code> yet. Live <code>model_armor_check.py</code> checks also stay local until a CI sandbox template and IAM permissions exist.</li>
+              <li><strong>Audit Fixes Now Landed:</strong> Commit <code>2ed34dc</code> fixed <code>docs/017</code> VPC-SC ordering, pinned all 13 modules to <code>~&gt; 7.0</code>, and aligned <code>pattern_verifier.py</code>'s docstring. It also added <code>--identity-only</code>, <code>--update-resource-name</code>, <code>--label</code>, and PSC/Gateway checks to <code>deploy_agent.py</code>.</li>
             </ul>
           </div>
         </div>
@@ -271,7 +338,7 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
               Don't deploy 13 Terraform modules, Agent Gateway, CMEK, and VPC-SC for a weekend hackathon or single-team prototype. Start with a single Cloud Run service or ADK script, and pull modules from <code>AIPatterns</code> only when enterprise security reviews require them.
             </p>
             <div style="margin-top:auto;">
-              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/AIPatterns" target="_blank" rel="noopener">[ INSPECT AIPATTERNS ON GITHUB → ]</a>
+              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ INSPECT AIPATTERNS ON GITHUB → ]</a>
             </div>
           </div>
         </div>
