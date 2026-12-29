@@ -1,23 +1,26 @@
 /* ============================================================
-   FORGING WITH DAVE — Terminal CLI Design System
-   Palette: Deep CRT black (#0a0a0a), Phosphor Green (#33ff00),
-   Amber (#ffb000), Dimmed Green (#1f521f), Error Red (#ff3333).
-   Strict 0px radius, 1px borders, monospace supremacy.
+   FORGING WITH DAVE — Operating Console Design System
+   Inspired by GemBuddy: deep slate (#0f1115 / #14161a / #050608),
+   acid yellow (#d4ff00), warm amber (#fbbf24), calm ink (#e6edf3 /
+   #cbd5e1), slate borders (#2d333b), soft signal red (#f87171).
+   Strict 0px radius, 1px borders, monospace data clarity.
    ============================================================ */
 
 :root {
-  --bg: #0a0a0a;
-  --bg-pane: #0d110d;
-  --bg-code: #050705;
-  --primary: #33ff00;
-  --text: #b9f4ae;
-  --text-dim: #5e9a55;
-  --secondary: #ffb000;
-  --error: #ff3333;
-  --border: #1f521f;
-  --border-strong: #33ff00;
-  --glow: 0 0 6px rgba(51, 255, 0, 0.45);
-  --glow-amber: 0 0 6px rgba(255, 176, 0, 0.4);
+  --bg: #0f1115;
+  --bg-pane: #14161a;
+  --bg-raised: #151b23;
+  --bg-code: #050608;
+  --primary: #d4ff00;
+  --ink: #e6edf3;
+  --text: #cbd5e1;
+  --text-dim: #8b949e;
+  --secondary: #fbbf24;
+  --error: #f87171;
+  --border: #2d333b;
+  --border-strong: #d4ff00;
+  --glow: 0 0 10px rgba(212, 255, 0, 0.22);
+  --glow-amber: 0 0 8px rgba(251, 191, 36, 0.24);
   --font: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace;
   --max: 1120px;
 }
@@ -40,35 +43,21 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(51, 255, 0, 0.05), transparent 70%),
-    var(--bg);
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% 0%, rgba(212, 255, 0, 0.04), transparent 70%),
+    linear-gradient(rgba(45, 51, 59, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 51, 59, 0.22) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
   color: var(--text);
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
 }
 
-/* Subtle CRT scanline overlay (non-blocking) */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 999;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0) 0px,
-    rgba(0, 0, 0, 0) 2px,
-    rgba(0, 0, 0, 0.22) 3px,
-    rgba(0, 0, 0, 0.22) 4px
-  );
-  opacity: 0.45;
-}
-
 ::selection {
   background: var(--primary);
-  color: var(--bg);
+  color: var(--bg-code);
   text-shadow: none;
 }
 
@@ -90,10 +79,18 @@ h1, h2, h3, h4 {
   margin: 0;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   line-height: 1.25;
+  color: var(--ink);
+}
+
+h1 {
   color: var(--primary);
   text-shadow: var(--glow);
+}
+
+h2 {
+  color: var(--primary);
 }
 
 p { margin: 0; }
@@ -351,7 +348,7 @@ main.wrap {
   justify-content: space-between;
   gap: 8px;
   padding: 7px 14px;
-  background: rgba(51, 255, 0, 0.08);
+  background: var(--bg-raised);
   border-bottom: 1px solid var(--border);
   font-size: 0.78rem;
   font-weight: 700;
@@ -362,19 +359,19 @@ main.wrap {
 
 .pane__bar--solid {
   background: var(--primary);
-  color: var(--bg);
+  color: var(--bg-code);
   text-shadow: none;
 }
 
 .pane__bar--amber {
-  background: rgba(255, 176, 0, 0.12);
-  border-bottom-color: rgba(255, 176, 0, 0.35);
+  background: rgba(251, 191, 36, 0.1);
+  border-bottom-color: rgba(251, 191, 36, 0.35);
   color: var(--secondary);
 }
 
 .pane__bar--error {
-  background: rgba(255, 51, 51, 0.12);
-  border-bottom-color: rgba(255, 51, 51, 0.4);
+  background: rgba(248, 113, 113, 0.12);
+  border-bottom-color: rgba(248, 113, 113, 0.4);
   color: var(--error);
 }
 
@@ -585,6 +582,21 @@ main.wrap {
   margin-bottom: 36px;
 }
 
+/* 4x4 acid-yellow L-shaped corner ticks (GemBuddy Operating Console motif) */
+.viz-pane {
+  margin-bottom: 24px;
+  background-image:
+    linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary)),
+    linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary)),
+    linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary)),
+    linear-gradient(var(--primary), var(--primary)), linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-size: 5px 1px, 1px 5px, 5px 1px, 1px 5px, 5px 1px, 1px 5px, 5px 1px, 1px 5px;
+  background-position:
+    top left, top left, top right, top right,
+    bottom left, bottom left, bottom right, bottom right;
+}
+
 .article-hero__body {
   padding: 28px 24px;
 }
@@ -640,9 +652,6 @@ main.wrap {
 }
 
 /* ---------- CRT 3D Wireframe Viewports ---------- */
-.viz-pane {
-  margin-bottom: 24px;
-}
 
 .viz-controls {
   display: flex;
@@ -767,7 +776,7 @@ main.wrap {
 }
 
 .ttable th {
-  background: rgba(51, 255, 0, 0.08);
+  background: var(--bg-raised);
   color: var(--primary);
   text-transform: uppercase;
   letter-spacing: 0.06em;

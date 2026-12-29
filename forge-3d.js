@@ -1,7 +1,7 @@
 /* ============================================================
-   FORGING WITH DAVE // CRT Wireframe Three.js Engine
+   FORGING WITH DAVE // Operating Console Three.js Engine
    Presets: forge-grid, ssm-mcp, zero-point, my-ai-team, gemma-local, gcp-quota-reporter
-   - Strict phosphor-green (#33ff00) + amber (#ffb000) CRT palette
+   - GemBuddy-inspired slate (#050608 / #2d333b) + acid yellow (#d4ff00) + amber (#fbbf24)
    - Lightweight pointer-drag orbit (no scroll-wheel hijacking)
    - Persistent [ 3D: ON / OFF ] toggle via localStorage("forging_3d")
    - Auto-pauses off-screen / hidden tabs, respects reduced motion
@@ -10,12 +10,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 
 const STORAGE_KEY = "forging_3d";
 const COLOR = {
-  bg: 0x050705,
-  green: 0x33ff00,
-  greenMid: 0x26b800,
-  greenDim: 0x1f521f,
-  amber: 0xffb000,
-  red: 0xff3333,
+  bg: 0x050608,
+  green: 0xd4ff00,
+  greenMid: 0xa3c900,
+  greenDim: 0x2d333b,
+  amber: 0xfbbf24,
+  red: 0xf87171,
 };
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
