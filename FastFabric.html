@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FAST FRAMEWORK // GOOGLE CLOUD STAGES &amp; SERVICE MODULES</title>
-  <meta name="description" content="A visual guide to Google Cloud Foundation Fabric FAST deployment stages, service modules, and GCP vs AWS architectural differences.">
+  <title>FAST FRAMEWORK // CLOUD FOUNDATION FABRIC STAGES &amp; TRADE-OFFS</title>
+  <meta name="description" content="Field reference to Google Cloud Foundation Fabric FAST deployment stages, Terraform module patterns, GCP vs AWS mental-model shifts, and when not to use FAST.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -31,8 +31,8 @@
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
-        <span>ENTRY_02 // CLOUD FOUNDATIONS</span>
-        <span>[STATUS: REFERENCE]</span>
+        <span>ENTRY_02 // CLOUD FOUNDATIONS REFERENCE</span>
+        <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
         <div class="prompt-line">
@@ -41,262 +41,233 @@
         </div>
         <h1>The Google Cloud FAST Framework</h1>
         <p class="lede" style="margin-bottom:0;">
-          A breakdown of Cloud Foundation Fabric FAST deployment stages, reusable service modules, and the key mental-model shifts when adopting GCP from AWS.
+          A practical reference for Cloud Foundation Fabric FAST stages, Terraform module patterns, GCP vs AWS mental-model shifts, and when to skip FAST.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">TERRAFORM · CLOUD FOUNDATION FABRIC · FAST</strong></span>
-          <span>TOPICS: <strong style="color:var(--secondary)">STAGES 0-3 · PROJECT FACTORY · GCP VS AWS</strong></span>
+          <span>NOTE: <strong style="color:var(--secondary)">UPDATED FOR CURRENT UPSTREAM 0-ORG-SETUP / STAGE-2 LAYOUT</strong></span>
         </div>
       </div>
     </header>
 
-    <!-- Stages 0 - 3 -->
+    <!-- 01. Current FAST Stage Pipeline -->
     <section class="section boot" style="--d:1">
       <div class="section__head">
-        <h2>// 01. DEPLOYMENT STAGES (0 --&gt; 3)</h2>
-        <span class="section__kicker">SEQUENTIAL PIPELINE</span>
+        <h2>// 01. DEPLOYMENT STAGES (CURRENT UPSTREAM LAYOUT)</h2>
+        <span class="section__kicker">CONTRACT-DRIVEN TERRAFORM STAGES</span>
       </div>
+      <p class="lede" style="margin-bottom:20px;">
+        Upstream Cloud Foundation Fabric refactored the older <code>0-bootstrap / 1-resman / 3-project-factory</code> layout into <code>0-org-setup</code> and stage-2 factories. Each stage emits Terraform outputs (GCS backend configs, service accounts, folder IDs) consumed by downstream stages.
+      </p>
       <div class="grid-4">
         <div class="pane">
-          <div class="pane__bar"><span>STAGE_00</span><span class="status-ok">[BOOTSTRAP]</span></div>
+          <div class="pane__bar"><span>STAGE_00</span><span>[0-ORG-SETUP]</span></div>
           <div class="pane__body">
-            <h3>Bootstrap</h3>
-            <p class="text-dim" style="font-size:0.84rem;">Establishes critical IAM and organization structure — the bedrock for all subsequent stages.</p>
+            <h3>Org Setup</h3>
+            <p class="text-dim" style="font-size:0.84rem;">Replaces the old bootstrap + resman split. Establishes org IAM, top-level folders, log sinks, billing exports, and CI automation identities.</p>
             <div style="font-size:0.78rem;color:var(--secondary);font-weight:700;margin-top:4px;">KEY DECISIONS:</div>
             <ul class="tlist">
-              <li>Organization domain</li>
-              <li>Billing account structure</li>
-              <li>Folder structure</li>
-              <li>Break-glass strategy</li>
-              <li>Automation permissions</li>
+              <li>Org ID and billing structure</li>
+              <li>Top-level folder tree</li>
+              <li>Break-glass admin groups</li>
+              <li>WIF / CI automation root</li>
             </ul>
           </div>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>STAGE_01</span><span class="status-ok">[RESMAN]</span></div>
+          <div class="pane__bar"><span>STAGE_01</span><span>[1-VPCSC]</span></div>
           <div class="pane__body">
-            <h3>ResMan</h3>
-            <p class="text-dim" style="font-size:0.84rem;">Deploys foundational projects for centralized logging, security, and networking resources.</p>
+            <h3>VPC Service Controls</h3>
+            <p class="text-dim" style="font-size:0.84rem;">Optional perimeter stage for regulated workloads requiring programmatic exfiltration boundaries before networks and tenants land.</p>
             <div style="font-size:0.78rem;color:var(--secondary);font-weight:700;margin-top:4px;">KEY DECISIONS:</div>
             <ul class="tlist">
-              <li>Project naming</li>
-              <li>Core resource regions</li>
-              <li>Log export destinations</li>
-              <li>Security Center setup</li>
-              <li>API enablement</li>
+              <li>Dry-run vs enforced mode</li>
+              <li>Restricted Google APIs</li>
+              <li>Ingress and egress rules</li>
+              <li>Access levels</li>
             </ul>
           </div>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>STAGE_02</span><span class="status-ok">[NETWORK]</span></div>
+          <div class="pane__bar"><span>STAGE_02A/B</span><span>[NET + SEC]</span></div>
           <div class="pane__body">
-            <h3>Networking</h3>
-            <p class="text-dim" style="font-size:0.84rem;">Configures network topology including VPCs, subnets, firewall rules, and hybrid connectivity.</p>
+            <h3>Networking &amp; Security</h3>
+            <p class="text-dim" style="font-size:0.84rem;">Deploys <code>2-networking</code> (Shared VPCs, hybrid connectivity, DNS, firewalls) and <code>2-security</code> (KMS/CMEK keys, centralized security baselines).</p>
             <div style="font-size:0.78rem;color:var(--secondary);font-weight:700;margin-top:4px;">KEY DECISIONS:</div>
             <ul class="tlist">
-              <li>VPC architecture</li>
-              <li>IP address ranges (CIDRs)</li>
-              <li>Firewall policies</li>
-              <li>DNS strategy</li>
-              <li>VPC Service Controls</li>
+              <li>Hub-and-spoke vs peering</li>
+              <li>CIDR allocation plan</li>
+              <li>Hierarchical firewall rules</li>
+              <li>CMEK key rings</li>
             </ul>
           </div>
         </div>
 
         <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>STAGE_03</span><span class="status-warn">[PROJECTS]</span></div>
+          <div class="pane__bar pane__bar--amber"><span>STAGE_02C / 03</span><span class="status-warn">[FACTORIES]</span></div>
           <div class="pane__body">
-            <h3 class="text-amber">Projects</h3>
-            <p class="text-dim" style="font-size:0.84rem;">Creates landing zones and tenant projects where applications and workloads actually run.</p>
+            <h3 class="text-amber">Project Factory &amp; Workloads</h3>
+            <p class="text-dim" style="font-size:0.84rem;"><code>2-project-factory</code> vends YAML-defined tenant projects wired into Shared VPC and IAM; stage-3 blueprints (like <code>3-secops-dev</code>) deploy platform stacks.</p>
             <div style="font-size:0.78rem;color:var(--secondary);font-weight:700;margin-top:4px;">KEY DECISIONS:</div>
             <ul class="tlist tlist--amber">
-              <li>Environment types</li>
-              <li>Default IAM roles</li>
-              <li>Budget alerts</li>
-              <li>Network attachment</li>
+              <li>YAML project schemas</li>
+              <li>Budget alerts and quotas</li>
+              <li>Shared VPC subnet grants</li>
+              <li>Team CI/CD handoff</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Where Can You Start Experimenting? -->
+    <!-- 02. Sandbox vs Factory Projects -->
     <section class="section boot" style="--d:2">
       <div class="section__head">
-        <h2>// 02. WHERE CAN YOU START EXPERIMENTING?</h2>
+        <h2>// 02. SANDBOX PROJECTS VS PROJECT FACTORY</h2>
         <span class="section__kicker">TWO PROVISIONING PATHS</span>
       </div>
       <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>PATH_A // AVAILABLE AFTER STAGE 0</span><span class="status-warn">[SANDBOX]</span></div>
+          <div class="pane__bar"><span>PATH_A // SANDBOX FOLDER</span><span class="status-warn">[SANDBOX]</span></div>
           <div class="pane__body">
-            <h3 class="text-amber">Manual Project</h3>
-            <p class="text-dim" style="font-size:0.88rem;">Ideal for quick, isolated experiments and proofs-of-concept.</p>
+            <h3 class="text-amber">Manual Sandbox Project</h3>
+            <p class="text-dim" style="font-size:0.88rem;">Useful for quick API spikes inside an isolated sandbox folder.</p>
             <ul class="tlist tlist--amber">
-              <li><strong>Speed:</strong> Instant, self-service creation.</li>
-              <li><strong>Integration:</strong> Standalone; not attached to central networks or org policies.</li>
-              <li><strong>Use Case:</strong> Testing a new API, learning a service, personal sandbox.</li>
+              <li><strong>Policy Inheritance:</strong> A manual project inside your GCP Organization <strong>still inherits Organization Policies</strong> and org-level IAM; it isn't exempt from guardrails.</li>
+              <li><strong>What It Lacks:</strong> No automatic Shared VPC attachment, standardized log sinks, budget templates, or IaC drift tracking.</li>
             </ul>
           </div>
         </div>
 
         <div class="pane" style="border-color:var(--primary);">
-          <div class="pane__bar pane__bar--solid"><span>PATH_B // AVAILABLE AFTER STAGE 3</span><span>[PRODUCTION]</span></div>
+          <div class="pane__bar pane__bar--solid"><span>PATH_B // 2-PROJECT-FACTORY</span><span>[MANAGED]</span></div>
           <div class="pane__body">
-            <h3>Project Factory</h3>
-            <p class="text-dim" style="font-size:0.88rem;">Required for official development, staging, and production workloads.</p>
+            <h3>Project Factory (YAML-Driven)</h3>
+            <p class="text-dim" style="font-size:0.88rem;">Standard path for dev, staging, and production workloads.</p>
             <ul class="tlist">
-              <li><strong>Speed:</strong> Automated via IaC; supports approval workflows.</li>
-              <li><strong>Integration:</strong> Fully wired into Shared VPC, centralized logging, and security controls.</li>
-              <li><strong>Use Case:</strong> Building and deploying production applications.</li>
+              <li><strong>Declarative Vending:</strong> Teams submit a PR adding one YAML file defining APIs, IAM roles, budgets, and Shared VPC subnets.</li>
+              <li><strong>Least-Privilege Blast Radius:</strong> Workload teams never receive org-level admin roles just to create projects.</li>
             </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Service Modules -->
+    <!-- 03. Fabric Modules in Practice -->
     <section class="section boot" style="--d:3">
       <div class="section__head">
-        <h2>// 03. BUILDING WITH SERVICE MODULES</h2>
-        <span class="section__kicker">REUSABLE FABRIC MODULES</span>
+        <h2>// 03. WHY TEAMS USE FABRIC MODULES</h2>
+        <span class="section__kicker">TERRAFORM MODULE EXAMPLE</span>
       </div>
-      <p class="lede" style="margin-bottom:20px;">
-        Once foundations and tenant projects exist, teams deploy workloads rapidly using pre-built, reusable Fabric modules that encode security and operational best practices.
-      </p>
-      <div class="grid-3">
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // COMPUTE</span><span class="status-ok">[SERVERLESS]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>Cloud Run</h4>
-            <p style="font-size:0.86rem;">Deploy and scale containerized applications serverlessly without managing underlying infrastructure.</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // COMPUTE</span><span class="status-ok">[K8S]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>Google Kubernetes Engine (GKE)</h4>
-            <p style="font-size:0.86rem;">Deploy, manage, and scale containerized applications on Google's managed Kubernetes platform.</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // ANALYTICS</span><span class="status-ok">[SQL]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>BigQuery</h4>
-            <p style="font-size:0.86rem;">Serverless data warehouse for storing and analyzing massive datasets with high-speed SQL queries.</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // DATABASE</span><span class="status-ok">[GLOBAL]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>Cloud Spanner</h4>
-            <p style="font-size:0.86rem;">Enterprise-grade, globally distributed, strongly consistent relational database built for cloud scale.</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // DATABASE</span><span class="status-ok">[POSTGRES]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>AlloyDB for PostgreSQL</h4>
-            <p style="font-size:0.86rem;">Fully managed, PostgreSQL-compatible database built for demanding enterprise transactional and analytical workloads.</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>MOD // STORAGE</span><span class="status-ok">[OBJECT]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <h4>Cloud Storage</h4>
-            <p style="font-size:0.86rem;">Durable, highly available object storage for unstructured data, media, datasets, and backups.</p>
-          </div>
+      <div class="pane">
+        <div class="pane__bar"><span>HCL // CLOUD FOUNDATION FABRIC PROJECT MODULE</span><span>[TERRAFORM]</span></div>
+        <div class="pane__body">
+          <p>
+            Fabric modules save boilerplate by bundling project creation, API enablement, service-account bindings, and Shared VPC attachment behind one tested interface instead of 15 raw <code>google_*</code> resources:
+          </p>
+<pre><code>module "app_project" {
+  source          = "github.com/GoogleCloudPlatform/cloud-foundation-fabric//modules/project?ref=v34.1.0"
+  billing_account = var.billing_account_id
+  name            = "payments-api-prod"
+  parent          = var.folder_ids["prod"]
+  services        = ["run.googleapis.com", "spanner.googleapis.com", "secretmanager.googleapis.com"]
+  shared_vpc_service_config = {
+    host_project = var.host_project_ids["prod"]
+    service_identity_iam = {
+      "roles/compute.networkUser" = ["cloudrun"]
+    }
+  }
+}</code></pre>
+          <p class="text-dim" style="font-size:0.86rem;">
+            Always pin a release tag (<code>?ref=vX.Y.Z</code>) rather than tracking <code>master</code>, because Fabric refactors module schemas across major releases.
+          </p>
         </div>
       </div>
     </section>
 
-    <!-- GCP vs AWS Diffs -->
+    <!-- 04. GCP vs AWS Diffs -->
     <section class="section boot" style="--d:4">
       <div class="section__head">
-        <h2>// 04. KEY LEARNINGS IN ADOPTING GCP</h2>
+        <h2>// 04. MENTAL-MODEL SHIFTS: GCP VS AWS</h2>
         <span class="section__kicker">DIFF --GCP --AWS</span>
       </div>
 
       <div class="stack">
         <div class="pane">
-          <div class="pane__bar"><span>DIFF_A // NETWORKING</span><span class="status-ok">[GLOBAL VS REGIONAL]</span></div>
+          <div class="pane__bar"><span>DIFF_A // NETWORKING</span><span>[GLOBAL VS REGIONAL]</span></div>
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
                 <h4 style="margin-bottom:6px;">[+ GCP] Global VPC</h4>
-                <p style="font-size:0.88rem;">A VPC is a global resource. Subnets in different regions (e.g., <code>australia-southeast1</code>, <code>us-east1</code>) can live inside the same VPC, simplifying cross-region communication.</p>
+                <p style="font-size:0.88rem;">A VPC is global. Subnets in <code>australia-southeast1</code> and <code>us-east1</code> share one VPC without peering.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
                 <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Regional VPC</h4>
-                <p style="font-size:0.88rem;">A VPC is tied to a single region. Connecting VPCs across regions requires explicit VPC Peering or a Transit Gateway.</p>
+                <p style="font-size:0.88rem;">A VPC belongs to one region. Cross-region routing needs VPC Peering or Transit Gateway.</p>
               </div>
             </div>
           </div>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>DIFF_B // ORGANIZATION STRUCTURE</span><span class="status-ok">[HIERARCHY]</span></div>
+          <div class="pane__bar"><span>DIFF_B // RESOURCE HIERARCHY</span><span>[INHERITANCE]</span></div>
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Strict Hierarchy</h4>
-                <p style="font-size:0.88rem;">Follows <code>Organization &gt; Folders &gt; Projects</code>, giving clear top-down inheritance for policies and permissions.</p>
+                <h4 style="margin-bottom:6px;">[+ GCP] Org &gt; Folders &gt; Projects</h4>
+                <p style="font-size:0.88rem;">IAM bindings and Org Policies inherit strictly down the tree, simplifying centralized governance.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Flexible Grouping</h4>
-                <p style="font-size:0.88rem;">Groups accounts into Organizational Units (OUs) in AWS Organizations — flexible, with governance enforced via Service Control Policies (SCPs).</p>
+                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Organizations &amp; OUs</h4>
+                <p style="font-size:0.88rem;">Accounts are hard isolation units grouped in OUs, with guardrails enforced via Service Control Policies (SCPs).</p>
               </div>
             </div>
           </div>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>DIFF_C // IAM MODEL</span><span class="status-ok">[RESOURCE VS IDENTITY]</span></div>
+          <div class="pane__bar"><span>DIFF_C // WORKLOAD IDENTITIES</span><span>[SA VS IAM ROLE]</span></div>
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Resource-Centric</h4>
-                <p style="font-size:0.88rem;">Focuses on who can do what on which resource. Roles are bound to resources and inherited down the hierarchy.</p>
+                <h4 style="margin-bottom:6px;">[+ GCP] Service Accounts Are Both Identity and Resource</h4>
+                <p style="font-size:0.88rem;">A Service Account is a principal you bind roles to. It is also a resource with its own IAM policy controlling who can attach or impersonate it.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Identity-Centric</h4>
-                <p style="font-size:0.88rem;">Attaches explicit JSON policies to users, groups, and roles defining allowed and denied actions.</p>
+                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] IAM Roles Are Assumed Identities</h4>
+                <p style="font-size:0.88rem;">An AWS IAM Role is also an IAM identity with an attached trust policy; workloads assume it via STS to receive short-lived credentials.</p>
               </div>
             </div>
           </div>
         </div>
+      </div>
+    </section>
 
+    <!-- 05. Known Limits & When Not to Use FAST -->
+    <section class="section boot" style="--d:5">
+      <div class="section__head">
+        <h2>// 05. KNOWN LIMITS &amp; WHEN NOT TO USE FAST</h2>
+        <span class="section__kicker">HONEST TRADE-OFFS</span>
+      </div>
+      <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>DIFF_D // FIREWALLS</span><span class="status-ok">[VPC &amp; HIERARCHICAL]</span></div>
+          <div class="pane__bar"><span>LIMITS // OPERATIONAL FRICTION</span><span class="status-warn">[WATCH OUT]</span></div>
           <div class="pane__body">
-            <div class="grid-2">
-              <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Hierarchical &amp; VPC Firewalls</h4>
-                <p style="font-size:0.88rem;">Stateful VPC Firewall Rules plus Hierarchical Firewall Policies enforced top-down from Organization or Folder level.</p>
-              </div>
-              <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Security Groups &amp; NACLs</h4>
-                <p style="font-size:0.88rem;">Layered model combining stateful instance-level Security Groups with stateless subnet-level Network ACLs.</p>
-              </div>
-            </div>
+            <ul class="tlist tlist--amber">
+              <li><strong>Brownfield Imports Hurt:</strong> FAST assumes a mostly greenfield org. Retrofitting an existing cluttered org requires careful Terraform imports and state surgery.</li>
+              <li><strong>Stage Upgrades Take Work:</strong> Upstream FAST evolves fast (such as the move to <code>0-org-setup</code>). Plan scheduled upgrade sprints rather than letting stages drift for two years.</li>
+              <li><strong>Stage-0 Blast Radius:</strong> A broken <code>0-org-setup</code> apply affects billing, logging, and CI service accounts across the org. Protect it with strict PR reviews and break-glass groups.</li>
+            </ul>
           </div>
         </div>
-
         <div class="pane">
-          <div class="pane__bar"><span>DIFF_E // SERVICE-TO-SERVICE AUTH</span><span class="status-ok">[IDENTITIES VS ROLES]</span></div>
+          <div class="pane__bar"><span>DECISION // WHEN TO SKIP FAST</span><span>[GUIDANCE]</span></div>
           <div class="pane__body">
-            <div class="grid-2">
-              <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Service Accounts Are Identities</h4>
-                <p style="font-size:0.88rem;">A Service Account is a distinct non-human identity. You grant IAM roles to it, and workloads run <em>as</em> that identity to inherit its permissions.</p>
-              </div>
-              <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Roles Are Assumed</h4>
-                <p style="font-size:0.88rem;">An IAM Role is a set of permissions rather than an identity; workloads assume the role to receive temporary credentials.</p>
-              </div>
-            </div>
+            <p>
+              Don't deploy full FAST for a 5-person startup with three projects. Use standalone Fabric modules (<code>project</code>, <code>net-vpc</code>) directly instead, and adopt full multi-stage FAST once multiple teams need regulated, repeatable landing zones.
+            </p>
           </div>
         </div>
       </div>
@@ -313,12 +284,12 @@
 
   <footer class="tfooter">
     <div class="wrap tfooter__inner">
-      <span>STATUS: <span class="status-ok">[OK]</span> // FAST_FABRIC.HTML // FORGING WITH DAVE</span>
+      <span>ENTRY 02 // FAST FRAMEWORK // UPDATED DEC 2026</span>
       <div class="tfooter__links">
         <a href="./">[ INDEX ]</a>
+        <a href="BeyondLocalhost.html">[ PREV: ADK AUTH ]</a>
+        <a href="ssm-mcp.html">[ NEXT: SSM_MCP → ]</a>
         <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
-        <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
-        <a href="https://www.linkedin.com/in/davegulli/" target="_blank" rel="noopener">[ LINKEDIN ]</a>
       </div>
     </div>
   </footer>

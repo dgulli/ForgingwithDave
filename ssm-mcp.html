@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SSM_MCP // LESSONS FROM A 52-TOOL MCP SERVER</title>
-  <meta name="description" content="Engineering lessons from building SSM_MCP, a 52-tool FastMCP 2.0 server for Google Cloud Secure Source Manager.">
+  <title>SSM_MCP // LESSONS FROM A SELF-HOSTED SSM MCP SERVER</title>
+  <meta name="description" content="Field notes from building SSM_MCP with FastMCP 2.0 for Google Cloud Secure Source Manager, including trade-offs against Google's managed MCP server.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -36,29 +36,189 @@
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
         <span>ENTRY_03 // MCP ENGINEERING</span>
-        <span>[REPO: DGULLI/SSM_MCP]</span>
+        <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
         <div class="prompt-line">
           <span class="prompt-user">dave@gcp:~$</span>
           <span class="prompt-cmd">cat ./entries/ssm-mcp.md</span><span class="cursor" aria-hidden="true"></span>
         </div>
-        <h1>SSM_MCP: 52 Tools for Secure Source Manager</h1>
+        <h1>SSM_MCP: Lessons From Building a Secure Source Manager MCP Server</h1>
         <p class="lede" style="margin-bottom:0;">
-          I built a Model Context Protocol server for Google Cloud Secure Source Manager. Here's what worked, what I overbuilt first, and what I changed before publishing it.
+          I built a self-hosted FastMCP 2.0 server for Google Cloud Secure Source Manager before Google shipped its managed MCP endpoint. Here's what worked, what I overbuilt, and what I'd change today.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">PYTHON 3.10+ · FASTMCP 2.0 · UV · TERRAFORM</strong></span>
-          <span>AUTH: <strong style="color:var(--secondary)">ADC · OAUTH 2.1 · SERVICE ACCOUNT · IAP</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT F5D22AE · DEC 2026</strong></span>
           <span>SOURCE: <a href="https://github.com/dgulli/SSM_MCP" target="_blank" rel="noopener">GITHUB.COM/DGULLI/SSM_MCP</a></span>
         </div>
       </div>
     </header>
 
-    <!-- 3D Architecture Visual -->
+    <!-- 01. Context & Managed Alternative -->
     <section class="section boot" style="--d:1">
       <div class="section__head">
-        <h2>// 01. INTERACTIVE 3D TOPOLOGY</h2>
+        <h2>// 01. PROBLEM &amp; MANAGED ALTERNATIVE</h2>
+        <span class="section__kicker">WHY IT EXISTED THEN VS NOW</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>CONTEXT // PROBLEM STATEMENT</span><span>[FIELD NOTE]</span></div>
+        <div class="pane__body">
+          <p>
+            When I started <code>SSM_MCP</code> in September 2025, enterprise GCP teams hosting private repos in Secure Source Manager had no native MCP integration for Gemini CLI.
+          </p>
+          <p>
+            Google now documents a managed Secure Source Manager MCP server at <code>https://securesourcemanager.LOCATION.rep.googleapis.com/mcp</code> with scoped toolset routes (<code>/repository</code>, <code>/pull_request</code>, <code>/iam</code>). For most teams starting today, use Google's managed server first.
+          </p>
+          <p>
+            Building a custom server still taught sharp lessons about local auth, tool granularity, scope limits, and open-source history cleanup.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Why MCP Over Direct API Calls -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. WHY MCP OVER DIRECT API CALLS</h2>
+        <span class="section__kicker">CURATED WORKFLOWS VS 52 WRAPPERS</span>
+      </div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>DESIGN // TOOL GRANULARITY</span><span class="status-warn">[TRADE-OFF]</span></div>
+        <div class="pane__body">
+          <h3 class="text-amber">Good MCP Tools Bundle Curated API Calls Into User Actions</h3>
+          <p>
+            Engineers often ask why you should write an MCP server instead of letting an agent call REST APIs directly. The answer is workflow curation.
+          </p>
+          <p>
+            Raw APIs mirror backend resources, not developer intent. Opening a pull request or auditing branch rules often needs instance lookup, regional URL routing, auth headers, and structured payloads.
+          </p>
+          <p>
+            Candidly, <code>SSM_MCP</code> got this only half right. I exposed 52 granular tools across seven modules, and many (like <code>list_repositories</code>) are still thin single-call wrappers.
+          </p>
+          <p>
+            Only the Gemini CLI slash commands (<code>/ssm:pr</code>, <code>/ssm:merge-pr</code>) packaged real multi-step user journeys. Shipping 52 tool schemas burns prompt tokens on every turn and raises wrong-tool selection risk.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Approach</th>
+                  <th>Context Cost</th>
+                  <th>Best Fit</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Direct REST / gcloud</strong></td>
+                  <td>Low tool schema overhead; high doc lookup cost.</td>
+                  <td>Ad-hoc debugging where the operator reviews commands.</td>
+                </tr>
+                <tr>
+                  <td><strong>52 Granular MCP Tools</strong></td>
+                  <td>High schema overhead every turn.</td>
+                  <td>Full API coverage, but noisy for LLM tool selection.</td>
+                </tr>
+                <tr>
+                  <td><strong>Curated Journey Tools (5 to 12)</strong></td>
+                  <td>Low schema cost; deterministic multi-call plumbing.</td>
+                  <td>Daily workflows like create PR, review diff, check rules.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Four Lessons Learnt -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. FOUR LESSONS LEARNT</h2>
+        <span class="section__kicker">VERIFIED AGAINST THE REPO</span>
+      </div>
+      <div class="stack">
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_01 // LOCAL FIRST</span><span>[DEPLOYMENT]</span></div>
+          <div class="pane__body">
+            <h3>Start With Local ADC Before Building Cloud Run + IAP</h3>
+            <p>
+              I built a full Cloud Run deployment with Identity-Aware Proxy (IAP), Cloud Build, and Terraform first. That setup fits shared team endpoints, not solo daily coding.
+            </p>
+            <p>
+              Running locally on <code>localhost:8081</code> via Application Default Credentials (ADC) uses your own Google identity. Check <code>config.py</code>: auth priority now picks ADC first, then Service Account, then OAuth.
+            </p>
+            <ul class="tlist">
+              <li><strong>Local Default:</strong> Run <code>uv run --env-file .env python -m ssm_mcp.main</code> under your own ADC identity.</li>
+              <li><strong>Cloud Optional:</strong> Keep <code>terraform/</code> for shared remote endpoints that actually require IAP.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_02 // SCOPES VS IAM</span><span>[AUTHORIZATION]</span></div>
+          <div class="pane__body">
+            <h3>IAM Enforces Least Privilege When the API Uses Broad OAuth Scopes</h3>
+            <p>
+              In <code>ssm_mcp/core/config.py</code>, default OAuth scopes request <code>cloud-platform</code> and <code>source.full_control</code>. Google's Secure Source Manager API lists only <code>cloud-platform</code> as its OAuth scope.
+            </p>
+            <p>
+              That means OAuth scopes alone won't separate read-only access from destructive mutations. You must enforce read-only vs write access through Google Cloud IAM roles on the user or service account.
+            </p>
+            <p>
+              Also guard destructive tools against indirect prompt injection. An agent reading an untrusted issue description shouldn't hold unchecked rights to merge PRs or edit IAM policies without human confirmation.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_03 // FASTMCP 2.0</span><span>[TRANSPORT]</span></div>
+          <div class="pane__body">
+            <h3>FastMCP 2.0 Cuts Protocol Boilerplate, Not Client Engineering</h3>
+            <p>
+              FastMCP 2.0 handled streamable HTTP transport for Gemini CLI, async tool registration, and Pydantic argument validation cleanly. That saved days of wire-protocol glue.
+            </p>
+            <p>
+              Here's a real example from <code>ssm_mcp/tools/pull_requests.py</code> showing the decorator and structured error wrapper pattern:
+            </p>
+<pre><code>@server.tool()
+@handle_ssm_errors("list_pull_requests", is_read_only=True)
+async def list_pull_requests(
+    repository_name: Optional[str] = None,
+    instance_name: Optional[str] = None,
+    repository_id: Optional[str] = None,
+    state: Optional[str] = None,
+) -> dict:</code></pre>
+            <p>
+              Watch out for dead config flags, though. I exposed <code>SSM_MAX_RETRIES</code> in <code>config.py</code>, yet <code>SSMAPIClient</code> never wired retry loops around HTTP calls.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane pane--amber">
+          <div class="pane__bar pane__bar--amber"><span>LESSON_04 // PUBLIC RELEASE HYGIENE</span><span class="status-warn">[SECURITY]</span></div>
+          <div class="pane__body">
+            <h3 class="text-amber">Scrub Git History Before Publishing an Internal Prototype</h3>
+            <p>
+              Internal prototypes leak personal identifiers, project IDs, and local agent metrics across commits. Deleting those lines in HEAD leaves them exposed in git history.
+            </p>
+            <p>
+              Before making <code>SSM_MCP</code> public, I removed <code>.claude-flow</code> metrics, stripped personal identifiers (commit <code>755b877</code>), and scrubbed history with BFG Repo-Cleaner (commits <code>e48d032</code> and <code>c0e89f2</code>).
+            </p>
+<pre><code># Actual cleanup commits from git log on dgulli/SSM_MCP
+f5d22ae fix: correct escaped quotes syntax error in debug_auth.py
+c0e89f2 chore: remove BFG report directory
+e48d032 chore: clean up BFG artifacts
+755b877 chore: sanitize repository for public release - remove personal identifiers</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Interactive 3D Topology -->
+    <section class="section boot" style="--d:4">
+      <div class="section__head">
+        <h2>// 04. ARCHITECTURE TOPOLOGY (3D)</h2>
         <span class="section__kicker">LOCAL CLI TO SSM API FLOW</span>
       </div>
       <div class="pane viz-pane">
@@ -74,243 +234,39 @@
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
             <div class="viz-hud__legend">
-              <span class="status-ok">[GREEN] CLI + FASTMCP + 7 TOOL GROUPS</span>
+              <span class="status-ok">[GREEN] CLI + FASTMCP + 7 TOOL MODULES</span>
               <span class="status-warn">[AMBER] PRIMARY ADC AUTH PATH</span>
             </div>
           </div>
           <div class="viz-fallback">
-            <pre>GEMINI CLI --> FASTMCP 2.0 (STREAMABLE HTTP :8081) --> AUTH GATE (ADC PRIMARY / OAUTH / SA / IAP) --> SSM API (52 TOOLS)</pre>
-          </div>
-        </div>
-        <div class="pane__body" style="padding:14px 18px;">
-          <p class="text-dim" style="font-size:0.86rem;">
-            Left to right: Gemini CLI connects to the FastMCP 2.0 HTTP hub. Requests pass through the active auth gate (ADC highlighted in amber) into seven Secure Source Manager tool groups.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Problem Statement -->
-    <section class="section boot" style="--d:2">
-      <div class="section__head">
-        <h2>// 02. WHY I BUILT IT</h2>
-        <span class="section__kicker">THE WORKFLOW GAP</span>
-      </div>
-      <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // PROBLEM STATEMENT</span><span class="status-ok">[SOLVED]</span></div>
-        <div class="pane__body">
-          <p>
-            Enterprise teams on Google Cloud often host private code in Secure Source Manager (SSM). Coding agents like Gemini CLI work great with GitHub, but they lacked native SSM tools.
-          </p>
-          <p>
-            I wanted my terminal agent to create pull requests, check branch rules, inspect files, and manage issues directly. I built <code>SSM_MCP</code> to expose 52 SSM operations over MCP.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why MCP Over Direct API Calls -->
-    <section class="section boot" style="--d:3">
-      <div class="section__head">
-        <h2>// 03. WHY MCP OVER DIRECT API CALLS</h2>
-        <span class="section__kicker">USER JOURNEYS VS RAW ENDPOINTS</span>
-      </div>
-      <div class="pane pane--amber">
-        <div class="pane__bar pane__bar--amber"><span>ARCHITECTURE // CURATED WORKFLOWS</span><span class="status-warn">[INTENT-FIRST]</span></div>
-        <div class="pane__body">
-          <h3 class="text-amber">MCP Tools Package Curated API Combinations Into User Actions</h3>
-          <p>
-            Engineers often ask why you should build an MCP server instead of letting an agent call REST APIs directly. The answer comes down to abstraction.
-          </p>
-          <p>
-            Raw APIs mirror backend data models, not human intent. A single developer action often needs instance discovery, regional routing, token scoping, pagination, and exact resource path formatting.
-          </p>
-          <p>
-            Good MCP tools aren't thin 1-to-1 REST wrappers. They are curated combinations of API calls that complete one clear user journey action.
-          </p>
-          <ul class="tlist tlist--amber">
-            <li><strong>Deterministic Steps:</strong> Your server chains the lookup, validation, and mutation calls in code instead of asking the model to guess URL paths.</li>
-            <li><strong>Lean Context:</strong> The agent sees one focused tool schema and a clean JSON result rather than raw OpenAPI specs and noisy payloads.</li>
-            <li><strong>Tighter Guardrails:</strong> You enforce read/write scopes, parameter validation, and safe error handling before any request hits Google Cloud.</li>
-          </ul>
-          <div class="ttable-wrap">
-            <table class="ttable">
-              <thead>
-                <tr>
-                  <th>Dimension</th>
-                  <th>Direct API Calls</th>
-                  <th>Curated MCP Tools</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Design Unit</strong></td>
-                  <td>Single backend resource or CRUD endpoint.</td>
-                  <td>Curated API sequence for one user journey action.</td>
-                </tr>
-                <tr>
-                  <td><strong>Reliability</strong></td>
-                  <td>Model must assemble paths, headers, and retries every run.</td>
-                  <td>Server runs tested, deterministic Python for the plumbing.</td>
-                </tr>
-                <tr>
-                  <td><strong>Context Cost</strong></td>
-                  <td>High token burn from large docs and verbose responses.</td>
-                  <td>Compact schemas and trimmed responses tuned for agents.</td>
-                </tr>
-                <tr>
-                  <td><strong>Auth &amp; Safety</strong></td>
-                  <td>Easy to leak broad tokens or call destructive endpoints.</td>
-                  <td>Scoped credentials and explicit tool boundaries by default.</td>
-                </tr>
-              </tbody>
-            </table>
+            <pre>GEMINI CLI --> FASTMCP 2.0 (STREAMABLE HTTP :8081) --> AUTH GATE (ADC PRIMARY / SA / OAUTH / IAP) --> SSM API (7 TOOL MODULES)</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Core Lessons Learnt -->
-    <section class="section boot" style="--d:4">
-      <div class="section__head">
-        <h2>// 04. FIVE LESSONS LEARNT</h2>
-        <span class="section__kicker">FIELD NOTES FROM PRODUCTION</span>
-      </div>
-      <div class="stack">
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_01 // DEPLOYMENT MODEL</span><span class="status-warn">[SIMPLICITY]</span></div>
-          <div class="pane__body">
-            <h3>Start Local Before You Build Cloud Infrastructure</h3>
-            <p>
-              My first instinct was to architect a full Cloud Run deployment with Identity-Aware Proxy (IAP), Cloud Build, and Terraform modules. That architecture works well for shared remote teams.
-            </p>
-            <p>
-              However, daily developer workflows don't need shared infrastructure. Running the MCP server locally with Application Default Credentials (ADC) uses your own Google identity. It removes token forwarding headaches and keeps IAM auditing clean.
-            </p>
-            <ul class="tlist">
-              <li><strong>Local First:</strong> Run <code>uv run --env-file .env python -m ssm_mcp.main</code> on <code>localhost:8081</code> under your own ADC credentials.</li>
-              <li><strong>Cloud Optional:</strong> Keep the Cloud Run and IAP Terraform in <code>terraform/</code> for teams that genuinely need a central endpoint.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_02 // PROTOCOL &amp; FRAMEWORK</span><span class="status-ok">[FASTMCP 2.0]</span></div>
-          <div class="pane__body">
-            <h3>Use FastMCP 2.0 Instead of Hand-Rolling MCP</h3>
-            <p>
-              Early on, I compared writing raw MCP transport code against using FastMCP 2.0. Writing raw protocol handlers wastes time on boilerplate that doesn't improve SSM coverage.
-            </p>
-            <p>
-              Under the hood, FastMCP 2.0 gives you streamable HTTP transport for Gemini CLI, native async decorators, and Pydantic input validation. It lets you focus on clean API wrappers.
-            </p>
-<pre><code>@server.tool()
-async def list_repositories(instance_name: str) -> dict:
-    """List repositories in an SSM instance."""
-    client = await get_ssm_client()
-    return await client.list_repositories(instance_name)</code></pre>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_03 // AUTHENTICATION DESIGN</span><span class="status-ok">[LEAST PRIVILEGE]</span></div>
-          <div class="pane__body">
-            <h3>Separate Read Scopes from Write Scopes</h3>
-            <p>
-              An MCP server needs to run cleanly across laptops, CI pipelines, and Cloud Run. I implemented automatic auth detection across OAuth 2.1, Service Accounts, and ADC.
-            </p>
-            <p>
-              Just one consideration: never request broad write scopes for read-only tools. Split permissions into <code>source.read_only</code> for queries and <code>source.full_control</code> for mutations.
-            </p>
-            <div class="ttable-wrap">
-              <table class="ttable">
-                <thead>
-                  <tr>
-                    <th>Auth Strategy</th>
-                    <th>Primary Use Case</th>
-                    <th>Trade-off</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>ADC (Default)</strong></td>
-                    <td>Local developer laptop</td>
-                    <td>Zero static keys; inherits exact user IAM role.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>OAuth 2.1</strong></td>
-                    <td>Interactive remote clients</td>
-                    <td>Requires client ID setup and token refresh handling.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Service Account</strong></td>
-                    <td>CI/CD and automation</td>
-                    <td>Strong for pipelines, but loses individual developer attribution.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Cloud Run + IAP</strong></td>
-                    <td>Shared enterprise gateway</td>
-                    <td>Central zero-trust audit trail, with extra Terraform overhead.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_04 // TOOL &amp; ERROR BOUNDARIES</span><span class="status-ok">[52 TOOLS]</span></div>
-          <div class="pane__body">
-            <h3>Isolate Errors Across Four Clear Layers</h3>
-            <p>
-              Exposing 52 tools to an LLM fails fast if errors return raw stack traces. Agents need structured, predictable error signals to self-correct or stop safely.
-            </p>
-            <ul class="tlist">
-              <li><strong>API Client Layer:</strong> Handles HTTP status codes, retries, and rate limits (<code>429</code>, <code>500</code>, timeouts).</li>
-              <li><strong>Tool Layer:</strong> Validates business logic and missing parameters before touching Google APIs.</li>
-              <li><strong>Middleware Layer:</strong> Catches <code>401</code> and <code>403</code> auth failures with clear remediation hints.</li>
-              <li><strong>Installer UX:</strong> Bundled <code>./install.sh</code> to check <code>gcloud</code>, <code>uv</code>, and ADC, then register custom Gemini CLI commands (<code>/ssm:pr</code>, <code>/ssm:list-prs</code>, <code>/ssm:merge-pr</code>).</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>LESSON_05 // OPEN-SOURCE HYGIENE</span><span class="status-warn">[SECURITY]</span></div>
-          <div class="pane__body">
-            <h3 class="text-amber">Scrub Git History Before Making a Repo Public</h3>
-            <p>
-              Internal prototypes collect project IDs, email addresses, and local test logs across commits. Deleting those lines in a final commit doesn't erase them from git history.
-            </p>
-            <p>
-              Before publishing <code>SSM_MCP</code>, I sanitized personal identifiers, stripped stray agent metric logs, and ran BFG Repo-Cleaner over history. Treat public repo hygiene as a mandatory release gate.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick Start & Summary -->
+    <!-- 05. Known Limits & When Not to Use -->
     <section class="section boot" style="--d:5">
       <div class="section__head">
-        <h2>// 05. VERIFY IT LOCALLY</h2>
-        <span class="section__kicker">QUICK COMMANDS</span>
+        <h2>// 05. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
+        <span class="section__kicker">HONEST BOUNDARIES</span>
       </div>
       <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>CMD // INSTALL &amp; RUN</span><span class="status-ok">[BASH]</span></div>
+          <div class="pane__bar"><span>LIMITS // CURRENT GAPS IN CODE</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
-<pre><code>git clone https://github.com/dgulli/SSM_MCP.git
-cd SSM_MCP
-./install.sh
-curl http://localhost:8081/health
-curl http://localhost:8081/tools</code></pre>
+            <ul class="tlist tlist--amber">
+              <li><strong>No Retry Loop Yet:</strong> <code>max_retries</code> is parsed in <code>config.py</code>, but transient <code>429</code>/<code>503</code> retries aren't executed in <code>client.py</code>.</li>
+              <li><strong>Schema Bloat:</strong> Exposing 52 tools burns context tokens; a v2 should split read-only and write toolsets like Google's managed server does.</li>
+              <li><strong>Broad Default Scope:</strong> Requests <code>cloud-platform</code>; rely on IAM roles and human approval for write tools.</li>
+            </ul>
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>TAKEAWAY // BOTTOM LINE</span><span class="status-ok">[SUMMARY]</span></div>
+          <div class="pane__bar"><span>DECISION // WHEN TO SKIP THIS REPO</span><span>[GUIDANCE]</span></div>
           <div class="pane__body">
             <p>
-              Ultimately, good developer MCP servers optimise for fast local setup and tight auth boundaries. Start with ADC on localhost, expose focused tools, and add Cloud Run only when teams need shared hosting.
+              Don't self-host <code>SSM_MCP</code> if Google's managed Secure Source Manager MCP server already covers your region and workflows. Use this repo as a Python/FastMCP reference or when you need custom workflow tools.
             </p>
             <div style="margin-top:auto;">
               <a class="tbtn tbtn--lg" href="https://github.com/dgulli/SSM_MCP" target="_blank" rel="noopener">[ INSPECT SSM_MCP ON GITHUB → ]</a>
@@ -323,7 +279,7 @@ curl http://localhost:8081/tools</code></pre>
 
   <footer class="tfooter">
     <div class="wrap tfooter__inner">
-      <span>STATUS: <span class="status-ok">[OK]</span> // ENTRY 03 // SSM_MCP</span>
+      <span>ENTRY 03 // SSM_MCP // VERIFIED DEC 2026</span>
       <div class="tfooter__links">
         <a href="FastFabric.html">[ PREV: FAST ]</a>
         <a href="zero-point.html">[ NEXT: ZERO-POINT → ]</a>

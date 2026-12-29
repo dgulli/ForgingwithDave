@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MYAITEAM // BUILDERS VS ADVERSARIAL AUDITORS</title>
-  <meta name="description" content="Lessons learnt designing MyAITeam, a roster of specialized Claude Code subagents separating cloud builders from adversarial QA auditors.">
+  <title>MYAITEAM // BUILDERS, AUDITORS &amp; A REAL FRONTMATTER BUG</title>
+  <meta name="description" content="Field notes from designing MyAITeam Claude Code subagents, including the broken tools: frontmatter bug that prevented auditors from launching.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -36,30 +36,154 @@
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
         <span>ENTRY_05 // MULTI-AGENT PATTERNS</span>
-        <span>[REPO: DGULLI/MYAITEAM]</span>
+        <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
         <div class="prompt-line">
           <span class="prompt-user">dave@gcp:~$</span>
           <span class="prompt-cmd">cat ./entries/my-ai-team.md</span><span class="cursor" aria-hidden="true"></span>
         </div>
-        <h1>MyAITeam: Separating Builders from Auditors</h1>
+        <h1>MyAITeam: Separating Builders From Auditors (and Fixing Our Own Broken Frontmatter)</h1>
         <p class="lede" style="margin-bottom:0;">
-          A single coding agent will happily mark its own broken Terraform as complete. MyAITeam splits cloud engineering into specialist builders and skeptical adversarial auditors.
+          A single coding agent often grades its own broken work generously. MyAITeam splits cloud work into builders and skeptical auditors, and an audit of the repo itself exposed a classic subagent trap.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">CLAUDE CODE SUBAGENTS · GCP · AWS · TERRAFORM · ADK</strong></span>
-          <span>ROSTER: <strong style="color:var(--secondary)">14+ SPECIALISTS (BUILDERS + 4 QA AUDITORS)</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 9459F7C · DEC 2026</strong></span>
           <span>SOURCE: <a href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">GITHUB.COM/DGULLI/MYAITEAM</a></span>
         </div>
       </div>
     </header>
 
-    <!-- 3D Architecture Visual -->
+    <!-- 01. Why Self-Grading Fails -->
     <section class="section boot" style="--d:1">
       <div class="section__head">
-        <h2>// 01. INTERACTIVE 3D TOPOLOGY</h2>
-        <span class="section__kicker">DUAL-RING BUILDER &amp; AUDIT SHIELD</span>
+        <h2>// 01. WHY SELF-GRADING AGENTS FAIL</h2>
+        <span class="section__kicker">THE RUBBER-STAMP PROBLEM</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>CONTEXT // FAILURE MODE</span><span>[SELF-BIAS]</span></div>
+        <div class="pane__body">
+          <p>
+            When one session writes Terraform and reviews it in the same context window, the model defends its own assumptions. It overlooks stubbed handlers, config drift, and enterprise boilerplate in simple scripts.
+          </p>
+          <p>
+            Splitting review into a fresh subagent context changes that dynamic. An adversarial charter forces the reviewer to check files and live CLI output instead of trusting summaries.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Four Real Lessons Learnt -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. FOUR LESSONS LEARNT</h2>
+        <span class="section__kicker">SCAR TISSUE FROM THE REPO</span>
+      </div>
+      <div class="stack">
+        <div class="pane pane--error">
+          <div class="pane__bar pane__bar--error"><span>LESSON_01 // FRONTMATTER BUG</span><span class="status-err">[FIXED IN 9459F7C]</span></div>
+          <div class="pane__body">
+            <h3 class="text-err">Subagent <code>tools:</code> Must Name Claude Code Tools, Not Shell Binaries</h3>
+            <p>
+              Here's the sharpest irony an independent code review caught in <code>MyAITeam</code>. All 14 agent files originally listed CLI binaries like <code>gcloud</code>, <code>terraform</code>, and <code>kubectl</code> in their YAML <code>tools:</code> header.
+            </p>
+            <p>
+              Claude Code doesn't treat shell binaries as tool names. When no entry in <code>tools:</code> matches a built-in Claude Code tool (like <code>Bash</code>, <code>Read</code>, <code>Grep</code>, or <code>Glob</code>), the subagent can fail to launch cleanly.
+            </p>
+<pre><code># BEFORE (broken: CLI binaries are not Claude Code tool names)
+---
+name: gcp-jenny
+tools: gcloud, terraform, kubectl, docker, gh, curl, jq
+---
+
+# AFTER (commit 9459f7c: valid Claude Code tools, file-read-only auditor)
+---
+name: gcp-jenny
+tools: Bash, Read, Grep, Glob
+---</code></pre>
+            <p>
+              Fixing all 14 files let us enforce a real boundary too. Builders receive <code>Bash, Read, Edit, Write, Grep, Glob</code>, while all four QA auditors omit <code>Edit</code> and <code>Write</code> so they can inspect without silently patching files.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane pane--amber">
+          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // ADVERSARIAL CHARTERS</span><span class="status-warn">[4 AUDITORS]</span></div>
+          <div class="pane__body">
+            <h3 class="text-amber">Name the Exact Failure Modes Each Reviewer Hunts</h3>
+            <p>
+              Generic "review my code" prompts produce polite, vague comments. Giving four QA auditors narrow charters makes each pass target a different failure mode.
+            </p>
+            <div class="ttable-wrap">
+              <table class="ttable">
+                <thead>
+                  <tr>
+                    <th>Auditor</th>
+                    <th>Allowed Tools</th>
+                    <th>Failure Mode Targeted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>gcp-jenny</code></td>
+                    <td><code>Bash, Read, Grep, Glob</code></td>
+                    <td>Compares live <code>gcloud</code>, <code>kubectl</code>, and Terraform state against written specs.</td>
+                  </tr>
+                  <tr>
+                    <td><code>gcp-task-validator</code></td>
+                    <td><code>Bash, Read, Grep, Glob</code></td>
+                    <td>Flags stubbed functions, hardcoded values, and untested shortcuts with APPROVED or REJECTED output.</td>
+                  </tr>
+                  <tr>
+                    <td><code>gcp-karen</code></td>
+                    <td><code>Bash, Read, Grep, Glob</code></td>
+                    <td>Challenges "infrastructure theater" where configs look complex but don't work end-to-end.</td>
+                  </tr>
+                  <tr>
+                    <td><code>gcp-code-quality</code></td>
+                    <td><code>Bash, Read, Grep, Glob</code></td>
+                    <td>Cuts unnecessary enterprise abstractions out of MVP projects.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_03 // TONE CALIBRATION</span><span>[COMMIT B7D6685]</span></div>
+          <div class="pane__body">
+            <h3>Calibrate Reviewer Skepticism Without Creating Theatrical Noise</h3>
+            <p>
+              Early drafts of <code>gcp-karen</code> leaned heavily into abrasive persona language. Overly harsh phrasing nudged the model toward dramatic complaints rather than concise remediation commands.
+            </p>
+            <p>
+              In commit <code>b7d6685</code>, I toned down the language while keeping the evidence-first checklist intact. A useful reviewer is candid and specific, not loud.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_04 // PORTABILITY</span><span>[MULTI-CLOUD]</span></div>
+          <div class="pane__body">
+            <h3>Role Boundaries Transfer Across Clouds and Agent Runtimes</h3>
+            <p>
+              Once the builder-versus-auditor split was clear on GCP, adding AWS counterparts (<code>aws-cloud-architect</code>, <code>aws-terraform-engineer</code>, <code>aws-javascript-sdk-engineer</code>) was straightforward.
+            </p>
+            <p>
+              I also adapted the same structure to Gemini and ADK in <code>MyAiTeamADK</code>. The value lives in clear role boundaries and verification prompts, not one vendor harness.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Interactive 3D Topology -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. DUAL-RING TOPOLOGY (3D)</h2>
+        <span class="section__kicker">BUILDERS VS AUDITORS</span>
       </div>
       <div class="pane viz-pane">
         <div class="pane__bar">
@@ -74,174 +198,40 @@
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
             <div class="viz-hud__legend">
-              <span class="status-ok">[GREEN] INNER BUILDER RING (6 SPECIALISTS)</span>
-              <span class="status-warn">[AMBER] OUTER QA SHIELD (4 AUDITORS)</span>
+              <span class="status-ok">[GREEN] INNER BUILDER RING</span>
+              <span class="status-warn">[AMBER] OUTER READ-ONLY QA AUDITORS</span>
             </div>
           </div>
           <div class="viz-fallback">
-            <pre>INNER BUILDERS (ARCHITECT / TERRAFORM / SRE / ADK / PYTHON / NODE) ==> OUTER QA AUDITORS (JENNY / KAREN / TASK-VALIDATOR / CODE-QUALITY)</pre>
-          </div>
-        </div>
-        <div class="pane__body" style="padding:14px 18px;">
-          <p class="text-dim" style="font-size:0.86rem;">
-            Inner green prisms represent domain builders shipping architecture, Terraform, and SDK code. Outer amber shields audit real state and push rework packets back when claims don't match reality.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Why Separation Matters -->
-    <section class="section boot" style="--d:2">
-      <div class="section__head">
-        <h2>// 02. WHY SELF-GRADING AGENTS FAIL</h2>
-        <span class="section__kicker">THE RUBBER-STAMP PROBLEM</span>
-      </div>
-      <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // FAILURE MODE</span><span class="status-warn">[SELF-BIAS]</span></div>
-        <div class="pane__body">
-          <p>
-            When one generalist prompt writes code and reviews it, the model defends its own assumptions. It misses hardcoded stubs, ignores drift, and invents unnecessary enterprise complexity for simple tasks.
-          </p>
-          <p>
-            Real engineering teams don't work that way. You pair builders with independent reviewers who check actual deployed infrastructure instead of trusting status summaries.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Core Lessons Learnt -->
-    <section class="section boot" style="--d:3">
-      <div class="section__head">
-        <h2>// 03. FIVE LESSONS LEARNT</h2>
-        <span class="section__kicker">MULTI-AGENT DESIGN NOTES</span>
-      </div>
-      <div class="stack">
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_01 // SPECIALIZATION</span><span class="status-ok">[BUILDERS]</span></div>
-          <div class="pane__body">
-            <h3>Give Each Builder a Sharp Domain Boundary</h3>
-            <p>
-              Narrow subagents produce far cleaner output than a single "do everything" cloud assistant. Each builder in <code>MyAITeam</code> carries deep conventions for one slice of the stack.
-            </p>
-            <ul class="tlist">
-              <li><strong>Architecture &amp; SRE:</strong> <code>gcp-cloud-architect</code> maps designs to the Well-Architected Framework while <code>gcp-sre-engineer</code> sets SLOs, error budgets, and runbooks.</li>
-              <li><strong>Infrastructure:</strong> <code>gcp-terraform-engineer</code> targets Cloud Foundation Fabric modules, GCS state, and project factory patterns.</li>
-              <li><strong>Application &amp; AI Code:</strong> <code>gcp-python-sdk-engineer</code>, <code>gcp-nodejs-sdk-engineer</code>, and <code>adk-python-engineer</code> cover 14 GCP client libraries and production ADK patterns.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // ADVERSARIAL QA</span><span class="status-warn">[4 AUDITORS]</span></div>
-          <div class="pane__body">
-            <h3 class="text-amber">Name the Exact Failure Modes You Want Caught</h3>
-            <p>
-              Generic "review my code" prompts produce polite, shallow feedback. Giving four QA agents distinct, skeptical charters turned reviews into a reliable quality gate.
-            </p>
-            <div class="ttable-wrap">
-              <table class="ttable">
-                <thead>
-                  <tr>
-                    <th>Auditor Agent</th>
-                    <th>Charter</th>
-                    <th>Failure Mode Caught</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><code>gcp-jenny</code></td>
-                    <td>Implementation Auditor</td>
-                    <td>Checks actual <code>gcloud</code>, <code>kubectl</code>, and Terraform state against specs for drift.</td>
-                  </tr>
-                  <tr>
-                    <td><code>gcp-task-validator</code></td>
-                    <td>End-to-End Validator</td>
-                    <td>Blocks stubbed functions, hardcoded values, and untested shortcuts with APPROVED or REJECTED gates.</td>
-                  </tr>
-                  <tr>
-                    <td><code>gcp-karen</code></td>
-                    <td>Reality Manager</td>
-                    <td>Calls out "infrastructure theater" where configs look busy but don't work under real load.</td>
-                  </tr>
-                  <tr>
-                    <td><code>gcp-code-quality</code></td>
-                    <td>Simplicity Reviewer</td>
-                    <td>Strips over-engineered enterprise patterns out of MVPs to cut cost and cognitive load.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_03 // PROMPT CALIBRATION</span><span class="status-ok">[SIGNAL VS NOISE]</span></div>
-          <div class="pane__body">
-            <h3>Calibrate Skepticism Without Creating Noise</h3>
-            <p>
-              Early versions of <code>gcp-karen</code> used aggressive persona language. It was funny at first, but overly harsh phrasing pushed the model toward theatrical complaints instead of actionable fixes.
-            </p>
-            <p>
-              I toned down the persona language while keeping its evidence-first criteria intact. A good adversarial reviewer is candid and direct, not loud.
-            </p>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_04 // SEQUENTIAL PIPELINES</span><span class="status-ok">[WORKFLOW]</span></div>
-          <div class="pane__body">
-            <h3>Chain Builders and Auditors in Sequence</h3>
-            <p>
-              The biggest win comes from wiring these agents into a repeatable pipeline rather than invoking them in isolation. Each handoff forces evidence before the next stage starts.
-            </p>
-<pre><code>1. /agent gcp-cloud-architect   # Design against Well-Architected pillars
-2. /agent gcp-terraform-engineer # Implement Fabric Terraform modules
-3. /agent gcp-jenny              # Audit deployed state against spec
-4. /agent gcp-python-sdk-engineer# Build backend Cloud Run services
-5. /agent gcp-task-validator     # Prove end-to-end execution with real data
-6. /agent gcp-karen              # Reality-check operational readiness
-7. /agent gcp-code-quality       # Cut unnecessary complexity and cost</code></pre>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_05 // PORTABILITY</span><span class="status-ok">[MULTI-CLOUD]</span></div>
-          <div class="pane__body">
-            <h3>Good Role Design Survives Cloud and Model Switches</h3>
-            <p>
-              Once the builder-versus-auditor structure proved itself on GCP, adding AWS equivalents (<code>aws-cloud-architect</code>, <code>aws-terraform-engineer</code>, <code>aws-javascript-sdk-engineer</code>) took a fraction of the effort.
-            </p>
-            <p>
-              I also ported the same multi-agent concept to Gemini using ADK in <code>MyAiTeamADK</code>. The value sits in clear role boundaries and verification contracts, not in a single vendor prompt.
-            </p>
+            <pre>INNER BUILDERS (Bash/Read/Edit/Write) ==> OUTER QA AUDITORS (Bash/Read/Grep/Glob: JENNY / KAREN / TASK-VALIDATOR / CODE-QUALITY)</pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Install & Takeaway -->
+    <!-- 04. Known Limits & When Not to Use -->
     <section class="section boot" style="--d:4">
       <div class="section__head">
-        <h2>// 04. TRY THE ROSTER</h2>
-        <span class="section__kicker">INSTALL &amp; SUMMARY</span>
+        <h2>// 04. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
+        <span class="section__kicker">HONEST BOUNDARIES</span>
       </div>
       <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>CMD // INSTALL AGENTS</span><span class="status-ok">[BASH]</span></div>
+          <div class="pane__bar"><span>LIMITS // REAL CONSTRAINTS</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
-<pre><code>git clone https://github.com/dgulli/MyAITeam.git
-cd MyAITeam
-./install-agents.sh</code></pre>
-            <p class="text-dim" style="font-size:0.84rem;">
-              Copies all subagent definitions directly into <code>~/.claude/agents/</code>.
-            </p>
+            <ul class="tlist tlist--amber">
+              <li><strong>Bash Can Still Mutate:</strong> Omitting <code>Edit</code> and <code>Write</code> prevents file edits, but auditors still hold <code>Bash</code> to run <code>gcloud</code> checks. Enforce read-only IAM credentials in your shell.</li>
+              <li><strong>No Hard Loop Gate:</strong> <code>APPROVED</code> and <code>REJECTED</code> are prompt conventions, not enforced CI hooks. You or an outer orchestrator must stop the loop.</li>
+              <li><strong>Same-Model Correlation:</strong> When builder and auditor use the same model family, independence comes from a fresh context and live CLI checks. Cross-model reviews (e.g., Gemini building, Claude reviewing) catch more blind spots.</li>
+              <li><strong>No Measured Baseline Yet:</strong> I haven't published catch-rate or token-cost benchmarks against a single-agent baseline.</li>
+            </ul>
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>TAKEAWAY // BOTTOM LINE</span><span class="status-ok">[SUMMARY]</span></div>
+          <div class="pane__bar"><span>DECISION // WHEN TO SKIP THIS REPO</span><span>[GUIDANCE]</span></div>
           <div class="pane__body">
             <p>
-              If you want a safe pair of hands from AI coding agents, stop asking one agent to grade its own homework. Split building from verification and force proof against live tools.
+              Don't chain seven subagents for a 20-line script change. Multi-agent review loops burn real tokens and latency; save them for infrastructure changes, security boundaries, and multi-file features.
             </p>
             <div style="margin-top:auto;">
               <a class="tbtn tbtn--lg" href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">[ INSPECT MYAITEAM ON GITHUB → ]</a>
@@ -254,7 +244,7 @@ cd MyAITeam
 
   <footer class="tfooter">
     <div class="wrap tfooter__inner">
-      <span>STATUS: <span class="status-ok">[OK]</span> // ENTRY 05 // MYAITEAM</span>
+      <span>ENTRY 05 // MYAITEAM // VERIFIED DEC 2026</span>
       <div class="tfooter__links">
         <a href="zero-point.html">[ PREV: ZERO-POINT ]</a>
         <a href="gemma-local.html">[ NEXT: GEMMA-LOCAL → ]</a>

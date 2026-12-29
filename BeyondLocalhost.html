@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BEYOND LOCALHOST // ADK &amp; CLOUD RUN AUTH ON GCP</title>
-  <meta name="description" content="A visual guide to securing ADK agents on Vertex AI Agent Engine calling authenticated Cloud Run MCP tools on Google Cloud.">
+  <meta name="description" content="A technical guide to securing ADK agents calling authenticated Cloud Run MCP tools on Google Cloud with OIDC tokens, least-privilege IAM, and private egress.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -31,25 +31,25 @@
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
         <span>ENTRY_01 // SECURITY ARCHITECTURE</span>
-        <span>[STATUS: PRODUCTION]</span>
+        <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
         <div class="prompt-line">
           <span class="prompt-user">dave@gcp:~$</span>
           <span class="prompt-cmd">cat ./entries/beyond-localhost.md</span><span class="cursor" aria-hidden="true"></span>
         </div>
-        <h1>Beyond Localhost</h1>
+        <h1>Beyond Localhost: Securing ADK Calls to Cloud Run MCP Tools</h1>
         <p class="lede" style="margin-bottom:0;">
-          ADK &amp; Cloud Run Authentication: taking agent-to-tool communication from local development to hardened production on Google Cloud.
+          Local ADK prototypes call <code>localhost</code> with zero authentication. Moving that agent to Vertex AI Agent Engine calling Cloud Run requires dynamic OIDC tokens, minimal IAM, and private routing.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">ADK · VERTEX AI AGENT ENGINE · CLOUD RUN · IAM</strong></span>
-          <span>PATTERN: <strong style="color:var(--secondary)">OIDC + LEAST PRIVILEGE + INTERNAL VPC</strong></span>
+          <span>PATTERN: <strong style="color:var(--secondary)">DYNAMIC OIDC · ROLES/RUN.SERVICESINVOKER · PSC EGRESS</strong></span>
         </div>
       </div>
     </header>
 
-    <!-- Architecture: Key Players -->
+    <!-- 01. Architecture: Key Players -->
     <section class="section boot" style="--d:1">
       <div class="section__head">
         <h2>// 01. THE ARCHITECTURE: KEY PLAYERS</h2>
@@ -57,30 +57,30 @@
       </div>
       <div class="grid-3">
         <div class="pane">
-          <div class="pane__bar"><span>NODE_01 // AGENT</span><span class="status-ok">[ADK]</span></div>
+          <div class="pane__bar"><span>NODE_01 // AGENT</span><span>[ADK]</span></div>
           <div class="pane__body">
             <h3>The Agent</h3>
-            <p>An AI agent built with the ADK, running on the serverless <strong>Vertex AI Agent Engine</strong>. It initiates authenticated requests to fulfil user queries.</p>
+            <p>An AI agent built with Google ADK running on <strong>Vertex AI Agent Engine</strong>. It attaches a dedicated runtime service account and mints fresh OIDC tokens per request.</p>
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>NODE_02 // TOOL</span><span class="status-ok">[CLOUD RUN]</span></div>
+          <div class="pane__bar"><span>NODE_02 // TOOL</span><span>[CLOUD RUN]</span></div>
           <div class="pane__body">
             <h3>The Tool</h3>
-            <p>A backend service (e.g., MCP Toolbox) deployed on <strong>Cloud Run</strong>. This protected resource requires strict authentication on every call.</p>
+            <p>An MCP server deployed on <strong>Cloud Run</strong> with <code>--no-allow-unauthenticated</code>. Every inbound call must pass Google's IAM auth check before container code runs.</p>
           </div>
         </div>
         <div class="pane pane--amber">
           <div class="pane__bar pane__bar--amber"><span>NODE_03 // GATEKEEPER</span><span class="status-warn">[IAM]</span></div>
           <div class="pane__body">
             <h3 class="text-amber">The Gatekeeper</h3>
-            <p><strong>Google Cloud IAM</strong> acts as identity provider and authorization engine — issuing and verifying OIDC identity tokens against explicit roles.</p>
+            <p><strong>Google Cloud IAM</strong> verifies the Google-signed OIDC token signature, confirms the <code>aud</code> claim matches the service URL, and checks invoker permissions.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Authentication Handshake -->
+    <!-- 02. Authentication Handshake -->
     <section class="section boot" style="--d:2">
       <div class="section__head">
         <h2>// 02. THE AUTHENTICATION HANDSHAKE</h2>
@@ -89,18 +89,18 @@
       <div class="pane">
         <div class="pane__bar">
           <span>TRACE // AGENT_ENGINE --&gt; CLOUD_RUN</span>
-          <span class="status-ok">[OIDC BEARER]</span>
+          <span>[OIDC BEARER]</span>
         </div>
         <div class="pane__body">
           <p class="text-dim" style="font-size:0.9rem;">
-            For an agent to securely access a protected tool, every step of the token-based handshake must succeed before the tool code is ever reached.
+            Every step below runs before your MCP tool container ever sees an HTTP request.
           </p>
           <div class="stack" style="gap:0;">
             <div class="step-row">
               <div class="step-num">01</div>
               <div>
                 <h4 style="margin-bottom:4px;">Agent Invocation</h4>
-                <p>A user prompt triggers the agent, which determines it needs to call the external tool.</p>
+                <p>A user prompt triggers the ADK agent, which selects an external MCP tool hosted on Cloud Run.</p>
               </div>
             </div>
             <div class="ascii-arrow" aria-hidden="true">|<br>v</div>
@@ -108,8 +108,8 @@
             <div class="step-row">
               <div class="step-num">02</div>
               <div>
-                <h4 style="margin-bottom:4px;">Identity Token Generation</h4>
-                <p>The agent impersonates a dedicated service account to obtain a Google-signed OIDC identity token with the Cloud Run service URL set as the <code>audience</code>.</p>
+                <h4 style="margin-bottom:4px;">Dynamic Identity Token Minting</h4>
+                <p>The agent's HTTP client calls the metadata server using its attached runtime service account. It fetches a Google-signed OIDC ID token with the Cloud Run base URL as <code>audience</code>. Impersonation is only needed for local laptop tests or explicit cross-SA delegation.</p>
               </div>
             </div>
             <div class="ascii-arrow" aria-hidden="true">|<br>v</div>
@@ -118,7 +118,7 @@
               <div class="step-num">03</div>
               <div>
                 <h4 style="margin-bottom:4px;">Authenticated Request</h4>
-                <p>The agent sends its request to Cloud Run with the token attached in the <code>Authorization: Bearer &lt;TOKEN&gt;</code> header.</p>
+                <p>The ADK MCP client attaches <code>Authorization: Bearer &lt;TOKEN&gt;</code> on the outbound HTTPS call. Tokens expire after 1 hour, so long sessions must mint or refresh dynamically rather than caching a static token.</p>
               </div>
             </div>
             <div class="ascii-arrow" aria-hidden="true">|<br>v</div>
@@ -126,8 +126,8 @@
             <div class="step-row">
               <div class="step-num">04</div>
               <div>
-                <h4 style="margin-bottom:4px;">Cloud Run Authentication</h4>
-                <p>Cloud Run validates the token signature, confirms the audience matches the service URL, and verifies IAM permissions for the calling service account.</p>
+                <h4 style="margin-bottom:4px;">Cloud Run Front-End Validation</h4>
+                <p>Cloud Run checks network ingress first, then validates the JWT signature, expiry, and <code>aud</code> claim. Finally, it verifies the caller holds an invoker role on that exact service.</p>
               </div>
             </div>
             <div class="ascii-arrow" aria-hidden="true">|<br>v</div>
@@ -136,7 +136,7 @@
               <div class="step-num">05</div>
               <div>
                 <h4 style="margin-bottom:4px;">MCP Tool Execution</h4>
-                <p>Once authorized, the MCP toolbox executes the requested operation using its own runtime identity to access backend Google Cloud services such as Spanner.</p>
+                <p>Once authorized, the MCP container executes the tool under its own scoped runtime service account to query backend services such as Spanner or BigQuery.</p>
               </div>
             </div>
             <div class="ascii-arrow" aria-hidden="true">|<br>v</div>
@@ -144,8 +144,8 @@
             <div class="step-row step-row--amber">
               <div class="step-num">06</div>
               <div>
-                <h4 class="text-amber" style="margin-bottom:4px;">Response or Denial</h4>
-                <p>If all checks succeed, results return to the agent. If any check fails, Cloud Run rejects the call with <code>403 Forbidden</code> before the tool container is invoked.</p>
+                <h4 class="text-amber" style="margin-bottom:4px;">Response or Failure Status</h4>
+                <p>Valid requests return tool output. Failures return different status codes before your container runs: <code>401</code> for invalid/expired/wrong-audience tokens, <code>403</code> for missing IAM invoker permissions, and <code>404</code> (or <code>403</code>) when ingress rejects the network path.</p>
               </div>
             </div>
           </div>
@@ -153,186 +153,199 @@
       </div>
     </section>
 
-    <!-- Least Privilege & IAM Bindings -->
+    <!-- 03. Least Privilege & Confused Deputy -->
     <section class="section boot" style="--d:3">
       <div class="section__head">
-        <h2>// 03. IDENTITY &amp; LEAST PRIVILEGE</h2>
+        <h2>// 03. IDENTITY, LEAST PRIVILEGE &amp; CONFUSED DEPUTY</h2>
         <span class="section__kicker">MINIMAL IAM SURFACE</span>
       </div>
       <div class="grid-2">
         <div class="pane">
           <div class="pane__bar"><span>AUDIT // PERMISSION BLAST RADIUS</span><span class="status-warn">[COMPARE]</span></div>
           <div class="pane__body">
-            <h3>Choose the Right Key, Not the Whole Bunch</h3>
-            <p class="text-dim" style="font-size:0.88rem;">Grant an identity only the exact permission required on the exact target resource.</p>
+            <h3>Use <code>roles/run.servicesInvoker</code> for Services</h3>
+            <p class="text-dim" style="font-size:0.88rem;">Bind the narrowest role directly on the target Cloud Run service, never at project level.</p>
 
             <div class="pane" style="border-color:var(--primary);background:var(--bg-code);">
-              <div class="pane__bar"><span>ROLE // ROLES/RUN.INVOKER</span><span class="status-ok">[OK]</span></div>
+              <div class="pane__bar"><span>ROLE // ROLES/RUN.SERVICESINVOKER</span><span class="status-ok">[1 PERM]</span></div>
               <div class="pane__body" style="padding:14px;gap:6px;">
-                <div style="font-size:1.5rem;font-weight:800;color:var(--primary);text-shadow:var(--glow);">1 PERMISSION</div>
-                <div class="meter"><span class="status-ok">[|...................]</span> 0.05%</div>
-                <p class="text-dim" style="font-size:0.84rem;">Scoped solely to invoking the specific Cloud Run service.</p>
+                <div style="font-size:1.3rem;font-weight:800;color:var(--primary);">1 PERMISSION</div>
+                <p class="text-dim" style="font-size:0.84rem;">Grants <code>run.routes.invoke</code> only. Strictest option for HTTP MCP services.</p>
+              </div>
+            </div>
+
+            <div class="pane" style="border-color:rgba(255,176,0,0.45);background:var(--bg-code);">
+              <div class="pane__bar pane__bar--amber"><span>ROLE // ROLES/RUN.INVOKER</span><span class="status-warn">[3 PERMS]</span></div>
+              <div class="pane__body" style="padding:14px;gap:6px;">
+                <div style="font-size:1.3rem;font-weight:800;color:var(--secondary);">3 PERMISSIONS</div>
+                <p class="text-dim" style="font-size:0.84rem;">Invokes services plus runs and cancels Cloud Run Jobs. Common default, slightly broader.</p>
               </div>
             </div>
 
             <div class="pane pane--error" style="background:var(--bg-code);">
-              <div class="pane__bar pane__bar--error"><span>ROLE // ROLES/EDITOR</span><span class="status-err">[ERR: OVERBROAD]</span></div>
+              <div class="pane__bar pane__bar--error"><span>ROLE // ROLES/EDITOR</span><span class="status-err">[OVERBROAD]</span></div>
               <div class="pane__body" style="padding:14px;gap:6px;">
-                <div style="font-size:1.5rem;font-weight:800;color:var(--error);">2,000+ PERMISSIONS</div>
-                <div class="meter"><span class="status-err">[████████████████████]</span> 100%</div>
-                <p class="text-dim" style="font-size:0.84rem;">Broad read/write across the entire project. Never assign to an agent.</p>
+                <div style="font-size:1.3rem;font-weight:800;color:var(--error);">2,000+ PERMISSIONS</div>
+                <p class="text-dim" style="font-size:0.84rem;">Project-wide read/write. Never assign to an agent runtime identity.</p>
               </div>
             </div>
           </div>
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>TOPOLOGY // IAM BINDING CHAIN</span><span class="status-ok">[AUDITABLE]</span></div>
+          <div class="pane__bar"><span>SECURITY // CONFUSED DEPUTY RISK</span><span class="status-warn">[END-USER AUTH]</span></div>
           <div class="pane__body">
-            <h3>Best Practice: Explicit Bindings</h3>
-            <p class="text-dim" style="font-size:0.88rem;">Separate deployment identity from runtime identity and bind minimal roles directly to the target service.</p>
-
-            <div class="stack" style="gap:0;margin-top:4px;">
-              <div style="padding:14px;border:1px dashed var(--border);background:var(--bg-code);text-align:center;">
-                <div class="text-dim" style="font-size:0.76rem;">[DEPLOYER]</div>
-                <strong>Developer / CI/CD Pipeline</strong>
-              </div>
-              <div class="ascii-arrow">|<br>|-- roles/iam.serviceAccountUser + Agent Admin<br>v</div>
-              <div style="padding:14px;border:1px dashed var(--border);background:var(--bg-code);text-align:center;">
-                <div class="status-ok" style="font-size:0.76rem;">[RUNTIME IDENTITY]</div>
-                <strong>ADK Agent Dedicated Service Account</strong>
-              </div>
-              <div class="ascii-arrow">|<br>|-- granted ONE specific role: <code>roles/run.invoker</code><br>v</div>
-              <div style="padding:14px;border:1px solid var(--secondary);background:var(--bg-code);text-align:center;">
-                <div class="status-warn" style="font-size:0.76rem;">[PROTECTED TARGET]</div>
-                <strong class="text-amber">Protected Cloud Run MCP Tool</strong>
-              </div>
-            </div>
+            <h3>Service-to-Service Auth Does Not Identify the End User</h3>
+            <p>
+              When an agent calls Cloud Run with its own service account, the tool sees the <em>agent's</em> IAM identity, not the human user's permissions.
+            </p>
+            <p>
+              If an attacker injects instructions into a prompt or document, the agent can abuse whatever backend access that tool holds. Protect against confused-deputy attacks in two layers:
+            </p>
+            <ul class="tlist tlist--amber">
+              <li><strong>Read-Only Sandboxes:</strong> Give query tools read-only DB credentials and narrow parameterized SQL rather than arbitrary write access.</li>
+              <li><strong>End-User Delegation:</strong> For user-scoped data (like private SharePoint or CRM records), propagate a verified user OAuth token instead of using a shared service account.</li>
+              <li><strong>Token-Creator Hygiene:</strong> Only grant <code>roles/iam.serviceAccountTokenCreator</code> to local test identities or pipelines that genuinely need impersonation.</li>
+            </ul>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Network Fortress -->
+    <!-- 04. Private Networking -->
     <section class="section boot" style="--d:4">
       <div class="section__head">
-        <h2>// 04. BUILDING THE NETWORK FORTRESS</h2>
+        <h2>// 04. PRIVATE NETWORK PATH (DON'T ASSUME PGA ALONE WORKS)</h2>
         <span class="section__kicker">DEFENSE IN DEPTH</span>
       </div>
-      <div class="pane">
-        <div class="pane__bar"><span>NET // PRIVATE PATH ENFORCEMENT</span><span class="status-ok">[ZERO PUBLIC INGRESS]</span></div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>NET // VERTEX AI TO INTERNAL CLOUD RUN</span><span class="status-warn">[PSC + DNS]</span></div>
         <div class="pane__body">
           <p>
-            Identity is the first line of defence; a private network is the second. Even if one layer is misconfigured, isolating services from the public internet forces traffic onto a controlled private path end-to-end.
+            Setting Cloud Run to <code>--ingress=internal</code> blocks public internet traffic at Google's edge. Reaching that internal service from Vertex AI managed compute needs careful routing.
+          </p>
+          <p>
+            Private Google Access (PGA) alone is often NOT enough for Vertex AI workloads calling internal-ingress Cloud Run, and can fail with <code>403</code> or <code>404</code>. Google's PSC egress guidance routes traffic through a <strong>Private Service Connect (PSC) endpoint plus private DNS</strong>. An internal HTTPS load balancer fronting Cloud Run also works.
           </p>
           <div class="grid-3">
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--primary);">
               <div class="status-ok" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 01]</div>
               <h4 style="margin-bottom:8px;">Internal Ingress</h4>
-              <p style="font-size:0.88rem;">Set Cloud Run ingress to <code>internal</code> so all public internet traffic is rejected at the edge.</p>
+              <p style="font-size:0.88rem;">Deploy Cloud Run with <code>--ingress=internal</code> so public callers are dropped before auth.</p>
             </div>
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--secondary);">
               <div class="status-warn" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 02]</div>
-              <h4 class="text-amber" style="margin-bottom:8px;">VPC Egress</h4>
-              <p style="font-size:0.88rem;">Configure Agent Engine VPC egress so outbound tool requests originate from your private network.</p>
+              <h4 class="text-amber" style="margin-bottom:8px;">PSC Egress</h4>
+              <p style="font-size:0.88rem;">Attach Agent Engine to a Private Service Connect interface inside your VPC.</p>
             </div>
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--primary);">
               <div class="status-ok" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 03]</div>
-              <h4 style="margin-bottom:8px;">Private Google Access</h4>
-              <p style="font-size:0.88rem;">Enable Private Google Access on the subnet so private VPC workloads reach Google's internal service endpoints.</p>
+              <h4 style="margin-bottom:8px;">PSC Endpoint + DNS</h4>
+              <p style="font-size:0.88rem;">Resolve <code>*.run.app</code> or your custom domain to a PSC endpoint or internal LB inside your VPC, and test the exact hop end-to-end.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Implementation Commands -->
+    <!-- 05. Working Code & Commands -->
     <section class="section boot" style="--d:5">
       <div class="section__head">
-        <h2>// 05. IMPLEMENTATION HIGHLIGHTS</h2>
-        <span class="section__kicker">GCLOUD COMMANDS</span>
+        <h2>// 05. DYNAMIC TOKEN CODE &amp; DEPLOY COMMANDS</h2>
+        <span class="section__kicker">ADK PYTHON + GCLOUD</span>
       </div>
-      <div class="grid-3">
+      <div class="stack">
         <div class="pane">
-          <div class="pane__bar"><span>CMD_01 // OIDC TOKEN</span><span class="status-ok">[AUDIENCE]</span></div>
+          <div class="pane__bar"><span>CODE // DYNAMIC OIDC HEADER PROVIDER (PYTHON)</span><span>[AUTO-REFRESH]</span></div>
           <div class="pane__body">
-            <h3>Identity Token with Audience</h3>
-            <p style="font-size:0.86rem;">Mint an identity token scoped strictly to the target Cloud Run service URL.</p>
-<pre><code>$ gcloud auth print-identity-token \
-  --audiences <span class="text-amber">CLOUD_RUN_URL</span> \
-  --impersonate-service-account \
-  mcp-agent-sa@project.iam.gserviceaccount.com</code></pre>
+            <p>
+              Don't bake a <code>gcloud auth print-identity-token</code> string into an env var; it expires in 60 minutes. Fetch fresh ID tokens dynamically via <code>google-auth</code> using the attached runtime service account:
+            </p>
+<pre><code>import httpx
+from google.auth.transport.requests import Request
+from google.oauth2 import id_token
+
+CLOUD_RUN_URL = "https://mcp-toolbox-xxxx-ts.a.run.app"
+
+class CloudRunOIDCAuth(httpx.Auth):
+    def __init__(self, audience: str) -> None:
+        self.audience = audience
+        self._request = Request()
+
+    def auth_flow(self, request: httpx.Request):
+        # Fetches a fresh Google-signed OIDC token from the runtime metadata server
+        token = id_token.fetch_id_token(self._request, self.audience)
+        request.headers["Authorization"] = f"Bearer {token}"
+        yield request
+
+# Pass this httpx.Auth (or header factory) into your ADK MCPToolset HTTP client</code></pre>
           </div>
         </div>
 
-        <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>CMD_02 // DEPLOY TOOL</span><span class="status-warn">[AUTH REQ]</span></div>
-          <div class="pane__body">
-            <h3 class="text-amber">Authenticated Cloud Run</h3>
-            <p style="font-size:0.86rem;">Deploy the MCP toolbox with unauthenticated access explicitly disabled.</p>
-<pre><code>$ gcloud run deploy toolbox \
-  <span class="text-amber">--no-allow-unauthenticated</span> \
+        <div class="grid-2">
+          <div class="pane pane--amber">
+            <div class="pane__bar pane__bar--amber"><span>CMD_01 // DEPLOY CLOUD RUN</span><span class="status-warn">[AUTH REQ]</span></div>
+            <div class="pane__body">
+<pre><code>gcloud run deploy mcp-toolbox \
+  --region=australia-southeast1 \
+  --no-allow-unauthenticated \
   --ingress=internal \
-  --port=5000</code></pre>
+  --service-account=mcp-tool-sa@PROJECT.iam.gserviceaccount.com</code></pre>
+            </div>
           </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>CMD_03 // IAM BINDING</span><span class="status-ok">[INVOKER]</span></div>
-          <div class="pane__body">
-            <h3>IAM Permission Binding</h3>
-            <p style="font-size:0.86rem;">Grant the agent's service account only <code>roles/run.invoker</code> on the toolbox.</p>
-<pre><code>$ gcloud run services add-iam-policy-binding \
-  toolbox --member=serviceAccount:\
-  <span class="text-amber">mcp-agent-sa@project.iam.gserviceaccount.com</span> \
-  --role=roles/run.invoker</code></pre>
+          <div class="pane">
+            <div class="pane__bar"><span>CMD_02 // LEAST-PRIVILEGE BINDING</span><span>[1 PERM]</span></div>
+            <div class="pane__body">
+<pre><code>gcloud run services add-iam-policy-binding mcp-toolbox \
+  --region=australia-southeast1 \
+  --member=serviceAccount:adk-agent-sa@PROJECT.iam.gserviceaccount.com \
+  --role=roles/run.servicesInvoker</code></pre>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Verification Checklist -->
+    <!-- 06. Debugging 401 / 403 / 404 & Limits -->
     <section class="section boot" style="--d:6">
       <div class="section__head">
-        <h2>// 06. VERIFICATION CHECKLIST</h2>
-        <span class="section__kicker">PRE-FLIGHT CHECKS</span>
+        <h2>// 06. DEBUGGING 401 / 403 / 404 &amp; KNOWN LIMITS</h2>
+        <span class="section__kicker">FAILURE TRIAGE TABLE</span>
       </div>
-      <div class="grid-3">
-        <div class="pane">
-          <div class="pane__bar"><span>CHECK_01 // CLOUD RUN</span><span class="status-ok">[VERIFY]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Service deployed with <code>--no-allow-unauthenticated</code> and internal ingress?</p>
+      <div class="pane">
+        <div class="pane__bar"><span>TRIAGE // CLOUD RUN AUTH STATUS CODES</span><span>[DEBUG]</span></div>
+        <div class="pane__body">
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>HTTP Code</th>
+                  <th>Most Likely Cause</th>
+                  <th>First Thing to Check</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>401 Unauthorized</strong></td>
+                  <td>Missing, expired (&gt;1h), malformed, or wrong-<code>aud</code> OIDC token.</td>
+                  <td>Decode JWT payload and confirm <code>aud</code> matches the exact <code>https://...run.app</code> base URL (no trailing path).</td>
+                </tr>
+                <tr>
+                  <td><strong>403 Forbidden</strong></td>
+                  <td>Valid Google OIDC token, but caller lacks invoker role (or VPC-SC blocked it).</td>
+                  <td>Run <code>gcloud run services get-iam-policy</code> and confirm <code>roles/run.servicesInvoker</code> on the agent SA; check VPC-SC logs.</td>
+                </tr>
+                <tr>
+                  <td><strong>404 Not Found</strong></td>
+                  <td><code>--ingress=internal</code> dropped a request arriving over the public path (or wrong route).</td>
+                  <td>Verify DNS resolves to your PSC endpoint / internal LB instead of public <code>*.run.app</code> IPs.</td>
+                </tr>
+              </tbody>
+            </table>
           </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>CHECK_02 // IAM POLICY</span><span class="status-ok">[VERIFY]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Agent service account holds <code>roles/run.invoker</code> on the specific service only?</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>CHECK_03 // IDENTITY</span><span class="status-ok">[VERIFY]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Agent uses service account impersonation rather than static exported keys?</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>CHECK_04 // AUDIENCE</span><span class="status-ok">[VERIFY]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">OIDC identity tokens specify the exact Cloud Run URL as the audience claim?</p>
-          </div>
-        </div>
-        <div class="pane">
-          <div class="pane__bar"><span>CHECK_05 // BACKEND</span><span class="status-ok">[VERIFY]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Tool runtime service account has scoped permissions for Spanner / backend APIs?</p>
-          </div>
-        </div>
-        <div class="pane" style="border-color:var(--primary);">
-          <div class="pane__bar pane__bar--solid"><span>RESULT // ALL CHECKS</span><span>[PASS]</span></div>
-          <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;color:var(--primary);">End-to-end authenticated, least-privilege flow from Agent Engine to Cloud Run and backend data.</p>
-          </div>
+          <p class="text-dim" style="font-size:0.86rem;">
+            <strong>Known limit:</strong> This guide covers service-to-service IAM authentication. If your Cloud Run app also verifies JWTs inside Python (see <a href="gcp-quota-reporter.html">Entry 07</a>), Cloud Run can strip the signature from <code>Authorization</code>. Pass <code>X-Serverless-Authorization</code> for Cloud Run IAM during dual validation.
+          </p>
         </div>
       </div>
 
@@ -345,12 +358,12 @@
 
   <footer class="tfooter">
     <div class="wrap tfooter__inner">
-      <span>STATUS: <span class="status-ok">[OK]</span> // BEYOND_LOCALHOST.HTML // FORGING WITH DAVE</span>
+      <span>ENTRY 01 // BEYOND LOCALHOST // UPDATED DEC 2026</span>
       <div class="tfooter__links">
         <a href="./">[ INDEX ]</a>
+        <a href="FastFabric.html">[ NEXT: FAST → ]</a>
         <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
         <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
-        <a href="https://www.linkedin.com/in/davegulli/" target="_blank" rel="noopener">[ LINKEDIN ]</a>
       </div>
     </div>
   </footer>

@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GCP QUOTA REPORTER // CAPACITY PLANNING &amp; FOUR-API QUOTA OPS</title>
-  <meta name="description" content="Lessons learnt building GCPQuotaReporter, a Python CLI and FastAPI tool for org-wide GCP quota reporting, what-if simulation, and empirical GKE quota discovery.">
+  <title>GCP QUOTA REPORTER // FOUR-API QUOTA OPS &amp; REAL CLOUD RUN TRAPS</title>
+  <meta name="description" content="Field notes from building GCPQuotaReporter, covering four-API quota stitching, empirical GKE cost discovery, fail-closed OIDC, and Cloud Run limits.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
         <span>ENTRY_07 // GCP CAPACITY &amp; RELIABILITY</span>
-        <span>[REPO: DGULLI/GCPQUOTAREPORTER]</span>
+        <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
         <div class="prompt-line">
@@ -44,20 +44,173 @@
         </div>
         <h1>GCP Quota Reporter: Measuring Quotas Before Deployments Break</h1>
         <p class="lede" style="margin-bottom:0;">
-          Nothing derails a production launch faster than hitting an unexpected regional quota mid-apply. I built GCP Quota Reporter to scan orgs, simulate deployments, and measure GKE footprints empirically.
+          Nothing derails a landing zone rollout faster than hitting a regional quota mid-apply. I built GCP Quota Reporter to scan orgs, simulate deployments, and measure GKE footprints empirically.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">PYTHON · CLICK CLI · FASTAPI · TERRAFORM · PUB/SUB</strong></span>
-          <span>APIS: <strong style="color:var(--secondary)">RESOURCE MANAGER · SERVICE USAGE · CLOUD QUOTAS · MONITORING</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT E3421A4 · DEC 2026</strong></span>
           <span>SOURCE: <a href="https://github.com/dgulli/GCPQuotaReporter" target="_blank" rel="noopener">GITHUB.COM/DGULLI/GCPQUOTAREPORTER</a></span>
         </div>
       </div>
     </header>
 
-    <!-- 3D Architecture Visual -->
+    <!-- 01. The Quota Blind Spot -->
     <section class="section boot" style="--d:1">
       <div class="section__head">
-        <h2>// 01. INTERACTIVE 3D TOPOLOGY</h2>
+        <h2>// 01. THE QUOTA BLIND SPOT</h2>
+        <span class="section__kicker">WHY MANUAL CHECKS BREAK AT SCALE</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>CONTEXT // CAPACITY PLANNING</span><span>[PROBLEM]</span></div>
+        <div class="pane__body">
+          <p>
+            Enterprise GCP rollouts rarely fail on Terraform syntax. They fail halfway through <code>terraform apply</code> because a regional CPU, external IP, or network quota silently hits its ceiling.
+          </p>
+          <p>
+            Clicking through the Cloud Console works for one project, but it collapses across dozens of projects. <code>GCPQuotaReporter</code> puts quota scanning, what-if forecasting, and threshold exit codes into one Python package.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Five Hard-Won Lessons -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. FIVE LESSONS LEARNT</h2>
+        <span class="section__kicker">GCP API &amp; CLOUD RUN SCAR TISSUE</span>
+      </div>
+      <div class="stack">
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_01 // FOUR-API STITCHING</span><span>[MONITORING.PY]</span></div>
+          <div class="pane__body">
+            <h3>Cloud Quotas Gives You Limits, Not Live Consumption</h3>
+            <p>
+              GCP has no single API for org-wide quota utilization. You have to join four Google Cloud APIs cleanly:
+            </p>
+            <ul class="tlist">
+              <li><strong>Resource Manager:</strong> Walks folders and orgs recursively to discover active projects.</li>
+              <li><strong>Service Usage:</strong> Lists enabled APIs per project so you skip disabled services.</li>
+              <li><strong>Cloud Quotas:</strong> Fetches finite limits, dimensions, and regional overrides.</li>
+              <li><strong>Cloud Monitoring:</strong> Reads live usage via <code>quota/allocation/usage</code> and <code>quota/rate/net_usage</code>.</li>
+            </ul>
+            <p>
+              Watch the Monitoring aggregation rules closely. Allocation metrics use <code>ALIGN_NEXT_OLDER</code>, while rate limits are delta series per API method requiring <code>ALIGN_DELTA</code> plus <code>REDUCE_SUM</code>. Because Monitoring can't align below 60 seconds, sub-minute limits also need proportional scaling.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane pane--amber">
+          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // EMPIRICAL DISCOVERY</span><span class="status-warn">[DISCOVER GKE]</span></div>
+          <div class="pane__body">
+            <h3 class="text-amber">Measure Complex Quota Footprints in a Sandbox Instead of Guessing</h3>
+            <p>
+              Estimating every quota a GKE cluster touches from docs alone misses secondary limits. Instead, <code>discover gke</code> measures the actual allocation delta in a disposable sandbox project.
+            </p>
+            <ul class="tlist tlist--amber">
+              <li><strong>Safe Suffixing:</strong> Appends an 8-char UUID to <code>--cluster-name</code> so teardown never deletes an existing cluster.</li>
+              <li><strong>Settle Guard:</strong> Cloud Monitoring lags by minutes. The poller waits for five consecutive identical readings (60s apart) before accepting the diff.</li>
+              <li><strong>Allocation Only:</strong> Rate and concurrent quotas are filtered out because they measure API calls, not held cluster resources.</li>
+            </ul>
+<pre><code># Sample YAML template consumed by `gcp-quota-reporter simulate`
+resources:
+  "compute.googleapis.com/cpus": 150
+  "compute.googleapis.com/in_use_addresses": 5
+  "compute.googleapis.com/networks": 1
+
+# Forecast deploying 3 workload units into a target project
+gcp-quota-reporter simulate \
+  --project my-target-project \
+  --template workload_costs.yaml \
+  --region us-central1 \
+  --multiplier 3</code></pre>
+          </div>
+        </div>
+
+        <div class="pane pane--error">
+          <div class="pane__bar pane__bar--error"><span>LESSON_03 // OIDC &amp; CLOUD RUN</span><span class="status-err">[SECURITY GOTCHA]</span></div>
+          <div class="pane__body">
+            <h3 class="text-err">A Valid Google OIDC Token Is Identity, Not Authorization</h3>
+            <p>
+              Any Google service account can mint a valid Google-signed OIDC token for your Cloud Run URL. Verifying the signature and <code>EXPECTED_AUDIENCE</code> alone lets any GCP tenant call your API.
+            </p>
+            <p>
+              In <code>api/dependencies.py</code>, requests fail closed with HTTP <code>500</code> if <code>EXPECTED_AUDIENCE</code> or <code>ALLOWED_CALLERS</code> (or <code>TRUST_CLOUD_RUN_IAM=true</code> on Cloud Run) is unset. It also requires <code>email_verified is True</code>.
+            </p>
+            <p>
+              Cloud Run introduces a second trap: it can strip the signature from the <code>Authorization</code> token it checks, breaking in-app verification. Send the token in both headers so Cloud Run checks <code>X-Serverless-Authorization</code> and passes <code>Authorization</code> intact.
+            </p>
+<pre><code>curl \
+  -H "X-Serverless-Authorization: Bearer $TOKEN" \
+  -H "Authorization: Bearer $TOKEN" \
+  "https://your-service.run.app/api/v1/discovery/projects?org_id=123456789"</code></pre>
+          </div>
+        </div>
+
+        <div class="pane pane--error">
+          <div class="pane__bar pane__bar--error"><span>LESSON_04 // CLOUD RUN LIFECYCLE</span><span class="status-err">[ORPHAN RISK]</span></div>
+          <div class="pane__body">
+            <h3 class="text-err">Don't Run 30-Minute GKE Discovery Inside an HTTP Request Service</h3>
+            <p>
+              <code>POST /api/v1/discovery/gke</code> returns <code>202 Accepted</code> and tracks job state in Firestore. On a local CLI or dedicated VM, Python's <code>finally</code> block cleans up the temporary GKE cluster reliably.
+            </p>
+            <p>
+              On Cloud Run services, cleanup is NOT guaranteed. Default request-based billing throttles CPU as soon as the HTTP response finishes. Even with <code>--no-cpu-throttling</code>, idle instances can shut down within 15 minutes, and <code>SIGTERM</code> allows only 10 seconds (far too short to delete a GKE cluster).
+            </p>
+            <p>
+              Run hosted GKE discovery on <strong>Cloud Run Jobs</strong> instead of an HTTP service background task. Otherwise you risk orphaning a billable cluster.
+            </p>
+          </div>
+        </div>
+
+        <div class="pane">
+          <div class="pane__bar"><span>LESSON_05 // KEYLESS OPS &amp; CI PARITY</span><span>[ZERO KEYS]</span></div>
+          <div class="pane__body">
+            <h3>Share One Core Across CLI Exit Codes and FastAPI</h3>
+            <p>
+              Both the Click CLI and FastAPI routers call the exact same discovery, monitoring, simulation, and alerting code. Locally, always set <code>gcloud auth application-default set-quota-project</code> so Cloud Monitoring queries don't bill the shared gcloud SDK OAuth project.
+            </p>
+            <div class="ttable-wrap">
+              <table class="ttable">
+                <thead>
+                  <tr>
+                    <th>Mechanism</th>
+                    <th>Behaviour in Code</th>
+                    <th>Operational Value</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Keyless Auth</strong></td>
+                    <td>ADC locally; WIF or attached SA in CI/Cloud Run.</td>
+                    <td>Zero exported JSON keys to rotate or leak.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>CI Exit Codes</strong></td>
+                    <td><code>0</code> OK, <code>1</code> Warning (70%), <code>2</code> Critical (90%).</td>
+                    <td>Fails CI pipelines before <code>terraform apply</code> hits a wall.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Transient Retries</strong></td>
+                    <td>Tenacity retries <code>429</code>/<code>503</code> per project (<code>client.py</code>).</td>
+                    <td>Smooths over Cloud Monitoring burst throttles.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Pub/Sub Fan-Out</strong></td>
+                    <td>Optional <code>--pubsub-topic</code> JSON alert events.</td>
+                    <td>Feeds threshold breaches straight into alerting pipelines.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Interactive 3D Topology -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. QUOTA PIPELINE TOPOLOGY (3D)</h2>
         <span class="section__kicker">ORG SCAN, THRESHOLD GAUGE &amp; GKE SANDBOX</span>
       </div>
       <div class="pane viz-pane">
@@ -82,195 +235,32 @@
             <pre>ORG / FOLDER PROJECTS --> 4-API QUOTA &amp; MONITORING ENGINE (+ WHAT-IF SIMULATOR) --> CLI / FASTAPI / PUB/SUB ALERTS + GKE SANDBOX</pre>
           </div>
         </div>
-        <div class="pane__body" style="padding:14px 18px;">
-          <p class="text-dim" style="font-size:0.86rem;">
-            Left to right: Resource Manager discovers projects under an org or folder. The central gauge simulates quota bars against 70% amber and 90% red thresholds, feeding CLI reports, OIDC-gated FastAPI routes, and Pub/Sub alerts.
-          </p>
-        </div>
       </div>
     </section>
 
-    <!-- Problem Statement -->
-    <section class="section boot" style="--d:2">
-      <div class="section__head">
-        <h2>// 02. THE QUOTA BLIND SPOT</h2>
-        <span class="section__kicker">WHY MANUAL CHECKS FAIL</span>
-      </div>
-      <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // CAPACITY PLANNING</span><span class="status-warn">[SOLVED]</span></div>
-        <div class="pane__body">
-          <p>
-            Enterprise GCP landings rarely fail on Terraform syntax. They fail halfway through a release because a regional CPU, IP address, or network quota quietly runs dry.
-          </p>
-          <p>
-            Checking quotas in the Cloud Console works for one project, but it falls apart across dozens of projects. I built <code>GCPQuotaReporter</code> to turn quota checks and deployment forecasting into repeatable automation.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Five Lessons Learnt -->
-    <section class="section boot" style="--d:3">
-      <div class="section__head">
-        <h2>// 03. FIVE LESSONS LEARNT</h2>
-        <span class="section__kicker">HARD-WON GCP QUIRKS</span>
-      </div>
-      <div class="stack">
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_01 // FOUR-API STITCHING</span><span class="status-ok">[DATA MODEL]</span></div>
-          <div class="pane__body">
-            <h3>Cloud Quotas Gives You Limits, Not Live Consumption</h3>
-            <p>
-              GCP doesn't expose a single endpoint for org-wide quota utilization. Under the hood, you have to join four separate Google Cloud APIs cleanly.
-            </p>
-            <ul class="tlist">
-              <li><strong>Resource Manager:</strong> Walks folders and organizations recursively to list active projects.</li>
-              <li><strong>Service Usage:</strong> Lists enabled APIs per project so you only query relevant services.</li>
-              <li><strong>Cloud Quotas:</strong> Fetches finite limits, dimensions, and regional overrides for each service.</li>
-              <li><strong>Cloud Monitoring:</strong> Reads actual consumption via <code>quota/allocation/usage</code> and <code>quota/rate/net_usage</code>.</li>
-            </ul>
-            <p>
-              Just one consideration: allocation quotas use <code>ALIGN_NEXT_OLDER</code>, while rate quotas are delta series per API method that need <code>ALIGN_DELTA</code> plus <code>REDUCE_SUM</code>. Because Monitoring can't align below 60 seconds, sub-minute limits also need proportional scaling.
-            </p>
-          </div>
-        </div>
-
-        <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // EMPIRICAL DISCOVERY</span><span class="status-warn">[DISCOVER GKE]</span></div>
-          <div class="pane__body">
-            <h3 class="text-amber">Measure Complex Quota Footprints Instead of Guessing</h3>
-            <p>
-              Writing a what-if cost template by hand for a GKE cluster almost always misses hidden quotas. Instead of guessing, <code>discover gke</code> measures the real delta in a disposable sandbox project.
-            </p>
-            <ul class="tlist tlist--amber">
-              <li><strong>Safe Naming:</strong> Every temporary cluster gets a random 8-character suffix so cleanup can never delete an existing cluster.</li>
-              <li><strong>Metric Lag Guard:</strong> Cloud Monitoring lags by several minutes. The loop polls until five consecutive readings return the exact same diff.</li>
-              <li><strong>Allocation Only:</strong> Rate and concurrent quotas are excluded because they track API traffic, not resources held by the cluster.</li>
-              <li><strong>Guaranteed Cleanup:</strong> Teardown runs inside a Python <code>finally</code> block so even a failed cluster create cleans up after itself.</li>
-            </ul>
-<pre><code># 1. Measure real GKE cluster quota cost in a sandbox project
-gcp-quota-reporter discover gke \
-  --project my-sandbox-project \
-  --zone us-central1-a \
-  --machine-type n4-standard-4 \
-  --num-nodes 3 \
-  --out n4_cluster_costs.yaml
-
-# 2. Forecast deploying 3 clusters into a target project
-gcp-quota-reporter simulate \
-  --project my-target-project \
-  --template n4_cluster_costs.yaml \
-  --region us-central1 \
-  --multiplier 3</code></pre>
-          </div>
-        </div>
-
-        <div class="pane pane--error">
-          <div class="pane__bar pane__bar--error"><span>LESSON_03 // OIDC &amp; CLOUD RUN</span><span class="status-err">[SECURITY GOTCHA]</span></div>
-          <div class="pane__body">
-            <h3 class="text-err">A Valid Google OIDC Token Doesn't Mean an Authorized Caller</h3>
-            <p>
-              Any Google service account can mint a valid OIDC token for your Cloud Run URL. Checking the token signature and <code>EXPECTED_AUDIENCE</code> proves identity, not permission.
-            </p>
-            <p>
-              In <code>api/dependencies.py</code>, requests fail closed with HTTP <code>500</code> if <code>EXPECTED_AUDIENCE</code> or <code>ALLOWED_CALLERS</code> is unset. The handler verifies <code>email_verified</code> is true and matches the caller against the allowlist.
-            </p>
-            <p>
-              There's also a sharp Cloud Run quirk. Cloud Run can strip the signature from the <code>Authorization</code> token it validates, breaking your app's own verification. Pass the token in both headers so Cloud Run checks <code>X-Serverless-Authorization</code> and leaves <code>Authorization</code> intact.
-            </p>
-<pre><code>curl \
-  -H "X-Serverless-Authorization: Bearer $TOKEN" \
-  -H "Authorization: Bearer $TOKEN" \
-  "https://your-service.run.app/api/v1/discovery/projects?org_id=123456789"</code></pre>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_04 // CLOUD RUN BILLING</span><span class="status-ok">[ASYNC JOBS]</span></div>
-          <div class="pane__body">
-            <h3>Request-Based CPU Throttling Kills Background Discovery</h3>
-            <p>
-              The REST endpoint <code>POST /api/v1/discovery/gke</code> returns <code>202 Accepted</code> immediately and tracks long-running job state in Firestore. That pattern works cleanly on a normal VM.
-            </p>
-            <p>
-              On Cloud Run with default request-based billing, Google throttles container CPU the moment your HTTP response finishes. For 30-minute GKE discovery runs, either enable instance-based billing (<code>--no-cpu-throttling</code>) or offload the job to Cloud Run Jobs.
-            </p>
-          </div>
-        </div>
-
-        <div class="pane">
-          <div class="pane__bar"><span>LESSON_05 // KEYLESS OPS &amp; CI GATES</span><span class="status-ok">[ZERO KEYS]</span></div>
-          <div class="pane__body">
-            <h3>Design One Core for Both CI Gates and REST Parity</h3>
-            <p>
-              Both the Click CLI and FastAPI API import the exact same discovery, monitoring, simulation, and alerting modules. That keeps behaviour identical across terminal runs, CI pipelines, and hosted endpoints.
-            </p>
-            <div class="ttable-wrap">
-              <table class="ttable">
-                <thead>
-                  <tr>
-                    <th>Operational Choice</th>
-                    <th>Implementation</th>
-                    <th>Why It Matters</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Keyless Auth</strong></td>
-                    <td>ADC + <code>set-quota-project</code> locally; WIF or impersonation in CI.</td>
-                    <td>Zero static JSON keys and avoids billing the shared gcloud OAuth project.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>CI Exit Codes</strong></td>
-                    <td><code>0</code> OK, <code>1</code> Warning (70%), <code>2</code> Critical (90%).</td>
-                    <td>Lets CI/CD fail builds automatically before Terraform hits a hard limit.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Per-Service Isolation</strong></td>
-                    <td>Retries transient <code>429</code>/<code>503</code> errors with Tenacity; skips single-service failures.</td>
-                    <td>One broken or restricted API won't abort an entire org-wide report.</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Alert Fan-Out</strong></td>
-                    <td>Optional <code>--pubsub-topic</code> publishing alongside Markdown, JSON, and CSV.</td>
-                    <td>Connects threshold breaches straight into Slack, PagerDuty, or ticketing.</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Quick Start & Summary -->
+    <!-- 04. Known Limits & When Not to Use -->
     <section class="section boot" style="--d:4">
       <div class="section__head">
-        <h2>// 04. RUN IT LOCALLY</h2>
-        <span class="section__kicker">QUICK COMMANDS</span>
+        <h2>// 04. KNOWN LIMITS &amp; WHEN NOT TO USE THIS</h2>
+        <span class="section__kicker">HONEST BOUNDARIES</span>
       </div>
       <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>CMD // INSTALL &amp; SCAN</span><span class="status-ok">[BASH]</span></div>
+          <div class="pane__bar"><span>LIMITS // REAL EDGE CASES IN CODE</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
-<pre><code>git clone https://github.com/dgulli/GCPQuotaReporter.git
-cd GCPQuotaReporter
-uv sync --extra server
-
-# Set local ADC and quota project
-gcloud auth application-default login
-gcloud auth application-default set-quota-project YOUR_PROJECT_ID
-
-# Scan an org and alert on thresholds
-gcp-quota-reporter report --org 123456789 -o report.md
-gcp-quota-reporter check --org 123456789 --warning 70 --critical 90</code></pre>
+            <ul class="tlist tlist--amber">
+              <li><strong>Possible False Green in CI:</strong> <code>_list_all_quotas</code> logs and skips per-service errors (<code>client.py:103</code>). If one service fails, <code>check</code> can still exit <code>0</code> unless you inspect stderr warnings.</li>
+              <li><strong>Sequential Org Scans:</strong> <code>get_quotas_for_projects</code> iterates projects sequentially. On a 500-project org, scans are slow and can hit your own Monitoring/Quotas read rate limits.</li>
+              <li><strong>Quota Is Not Capacity:</strong> Passing quota checks never guarantees physical stock (such as GPU or N4 availability in a zone).</li>
+              <li><strong>Non-Linear Scaling:</strong> GKE autoscaling and surge upgrades don't scale strictly linearly with <code>--multiplier</code>; add buffer headroom.</li>
+            </ul>
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>TAKEAWAY // BOTTOM LINE</span><span class="status-ok">[SUMMARY]</span></div>
+          <div class="pane__bar"><span>DECISION // WHEN TO SKIP THIS REPO</span><span>[GUIDANCE]</span></div>
           <div class="pane__body">
             <p>
-              Quota surprises are avoidable when you treat capacity as testable code. Stitch limits to live monitoring, measure complex footprints in a sandbox, and fail CI before you run apply.
+              If you only watch one or two projects, native Cloud Monitoring quota alert policies are simpler. Use <code>GCPQuotaReporter</code> when you need org-wide Markdown/JSON exports, CI exit-code gates, or pre-deployment what-if simulations.
             </p>
             <div style="margin-top:auto;">
               <a class="tbtn tbtn--lg" href="https://github.com/dgulli/GCPQuotaReporter" target="_blank" rel="noopener">[ INSPECT GCPQUOTAREPORTER ON GITHUB → ]</a>
@@ -283,7 +273,7 @@ gcp-quota-reporter check --org 123456789 --warning 70 --critical 90</code></pre>
 
   <footer class="tfooter">
     <div class="wrap tfooter__inner">
-      <span>STATUS: <span class="status-ok">[OK]</span> // ENTRY 07 // GCP QUOTA REPORTER</span>
+      <span>ENTRY 07 // GCP QUOTA REPORTER // VERIFIED DEC 2026</span>
       <div class="tfooter__links">
         <a href="gemma-local.html">[ PREV: GEMMA-LOCAL ]</a>
         <a href="./">[ INDEX ]</a>

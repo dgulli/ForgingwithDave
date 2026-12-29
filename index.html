@@ -46,7 +46,7 @@
       </div>
 
       <p class="lede">
-        Field notes, interactive 3D architecture guides and lessons learnt from building production AI systems, MCP servers, multi-agent workflows and local inference setups.
+        Field notes, architecture references, and candid lessons learnt from open-source builds across Google Cloud, MCP servers, multi-agent tooling, and local LLMs. Start with Entry 07 (GCP Quota Reporter) or Entry 05 (MyAITeam) for the sharpest real-world lessons.
       </p>
 
       <!-- CRT 3D Hero Viewport -->
@@ -135,24 +135,24 @@
       </div>
 
       <div class="grid-2 grid-2--span-last" id="entriesGrid">
-        <article class="pane entry-card" data-tags="all adk gcp security cloud-run iam">
+        <article class="pane entry-card" data-tags="all adk gcp security cloud-run iam psc">
           <div class="pane__bar">
             <span>01 // BEYOND_LOCALHOST.HTML</span>
-            <span class="status-ok">[OK]</span>
+            <span>[DEC 2026]</span>
           </div>
           <div class="pane__body">
-            <h3>Beyond Localhost</h3>
+            <h3>Beyond Localhost: Securing ADK Calls to Cloud Run</h3>
             <p>
-              A visual guide to securing ADK agents on Vertex AI Agent Engine talking to authenticated Cloud Run MCP tools: OIDC identity tokens, least-privilege IAM, private VPC egress, and verification checks.
+              Securing ADK agents calling authenticated Cloud Run MCP tools: dynamic Python OIDC refresh, <code>roles/run.servicesInvoker</code> (1 permission), PSC endpoint routing, confused-deputy risks, and <code>401/403/404</code> triage.
             </p>
             <div class="tags">
               <span class="tag tag--primary">ADK</span>
               <span class="tag">CLOUD RUN</span>
-              <span class="tag tag--amber">IAM / OIDC</span>
-              <span class="tag">VPC</span>
+              <span class="tag tag--amber">OIDC / PSC</span>
+              <span class="tag">SECURITY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · SECURITY GUIDE</span>
+              <span class="text-dim" style="font-size:0.8rem;">SECURITY REFERENCE · UPDATED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="BeyondLocalhost.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -161,12 +161,12 @@
         <article class="pane entry-card" data-tags="all gcp terraform fast fabric networking iam">
           <div class="pane__bar">
             <span>02 // FAST_FABRIC.HTML</span>
-            <span class="status-ok">[OK]</span>
+            <span>[DEC 2026]</span>
           </div>
           <div class="pane__body">
             <h3>The Google Cloud FAST Framework</h3>
             <p>
-              A breakdown of Cloud Foundation Fabric FAST deployment stages (Bootstrap through Project Factory), reusable service modules, and the key mental-model shifts when moving from AWS to GCP.
+              Reference to current upstream FAST stages (<code>0-org-setup</code> through <code>2-project-factory</code>), Fabric Terraform module patterns, GCP vs AWS mental-model shifts, and when to skip FAST.
             </p>
             <div class="tags">
               <span class="tag tag--primary">FAST FABRIC</span>
@@ -175,7 +175,7 @@
               <span class="tag">LANDING ZONE</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · ARCHITECTURE</span>
+              <span class="text-dim" style="font-size:0.8rem;">ARCHITECTURE REFERENCE · UPDATED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="FastFabric.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -184,21 +184,21 @@
         <article class="pane entry-card" data-tags="all mcp gcp security python fastmcp adc iap terraform">
           <div class="pane__bar">
             <span>03 // SSM_MCP.HTML</span>
-            <span class="status-ok">[3D · OK]</span>
+            <span>[DEC 2026 · 3D]</span>
           </div>
           <div class="pane__body">
-            <h3>SSM_MCP: 52 Tools for Secure Source Manager</h3>
+            <h3>SSM_MCP: Self-Hosted Secure Source Manager MCP</h3>
             <p>
-              Lessons from building a FastMCP 2.0 server for Google Cloud Secure Source Manager. Covers local-first ADC versus Cloud Run IAP, least-privilege scopes, 4-layer errors, and BFG history cleanup.
+              Lessons from building a FastMCP 2.0 server before Google's managed SSM MCP existed. Covers curated workflows vs 52 granular tools, local ADC, IAM vs OAuth scopes, dead retry config, and BFG history cleanup.
             </p>
             <div class="tags">
               <span class="tag tag--primary">MCP</span>
               <span class="tag">PYTHON</span>
-              <span class="tag tag--amber">ADC / IAP</span>
+              <span class="tag tag--amber">ADC / IAM</span>
               <span class="tag">3D TOPOLOGY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <span class="text-dim" style="font-size:0.8rem;">REPO FIELD NOTE · VERIFIED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="ssm-mcp.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -207,21 +207,21 @@
         <article class="pane entry-card" data-tags="all agents rules workflows gemini-cli antigravity governance">
           <div class="pane__bar">
             <span>04 // ZERO_POINT.HTML</span>
-            <span class="status-ok">[3D · OK]</span>
+            <span>[DEC 2026 · 3D]</span>
           </div>
           <div class="pane__body">
-            <h3>Zero-Point: Stopping Agent Rule Drift</h3>
+            <h3>Zero-Point: Bootstrapping 20 Agent Rules</h3>
             <p>
-              Lessons from building a single synced source of truth for Gemini CLI and Antigravity. Covers 17 contextual rules, one-command <code>/zeropoint</code> syncing, and treating prompts as PR-reviewed code.
+              Syncing 3 <code>always_on</code> and 17 <code>model_decision</code> rules into workspaces via <code>/zeropoint</code>, plus honest trade-offs around <code>cp -r</code> overwrites and unpinned upstream trust.
             </p>
             <div class="tags">
               <span class="tag tag--primary">AGENTS</span>
               <span class="tag">GEMINI CLI</span>
-              <span class="tag tag--amber">17 RULES</span>
+              <span class="tag tag--amber">20 RULES</span>
               <span class="tag">3D TOPOLOGY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <span class="text-dim" style="font-size:0.8rem;">REPO FIELD NOTE · VERIFIED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="zero-point.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -230,12 +230,12 @@
         <article class="pane entry-card" data-tags="all agents adk gcp security terraform claude-code qa">
           <div class="pane__bar">
             <span>05 // MY_AI_TEAM.HTML</span>
-            <span class="status-ok">[3D · OK]</span>
+            <span class="status-warn">[START HERE · 3D]</span>
           </div>
           <div class="pane__body">
-            <h3>MyAITeam: Builders vs Adversarial Auditors</h3>
+            <h3>MyAITeam: Builders, Auditors &amp; a Real Frontmatter Bug</h3>
             <p>
-              Lessons from splitting 14+ Claude Code subagents into specialist builders and four skeptical QA auditors (<code>gcp-jenny</code>, <code>gcp-karen</code>, <code>gcp-task-validator</code>, <code>gcp-code-quality</code>).
+              Splitting Claude Code subagents into builders and four read-only QA auditors, fixing the <code>tools:</code> frontmatter bug across all 14 agents (<code>9459f7c</code>), and calibrating reviewer tone.
             </p>
             <div class="tags">
               <span class="tag tag--primary">AGENTS</span>
@@ -244,7 +244,7 @@
               <span class="tag">3D TOPOLOGY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <span class="text-dim" style="font-size:0.8rem;">REPO FIELD NOTE · VERIFIED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="my-ai-team.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -253,12 +253,12 @@
         <article class="pane entry-card" data-tags="all local-ai mcp gemma ollama opencode arch linux vulkan rdna4">
           <div class="pane__bar">
             <span>06 // GEMMA_LOCAL.HTML</span>
-            <span class="status-ok">[3D · OK]</span>
+            <span>[DEC 2026 · 3D]</span>
           </div>
           <div class="pane__body">
-            <h3>Gemma Local: Taming RDNA4 and OpenCode</h3>
+            <h3>Gemma Local: Taming RDNA4, Ollama, and OpenCode</h3>
             <p>
-              Lessons from running Gemma 4 26B MoE on Arch Linux and an RX 9060 XT (16GB VRAM). Covers fixing silent ROCm CPU fallback with <code>OLLAMA_VULKAN=1</code>, OpenCode config merging, and live MCP docs.
+              Fixing silent ROCm CPU fallback (<code>0/35 layers</code>) with <code>OLLAMA_VULKAN=1</code> on an RX 9060 XT, why MoE cuts compute rather than weight VRAM, Arch systemd bugs, and MCP privacy boundaries.
             </p>
             <div class="tags">
               <span class="tag tag--primary">LOCAL-AI</span>
@@ -267,7 +267,7 @@
               <span class="tag">3D TOPOLOGY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <span class="text-dim" style="font-size:0.8rem;">REPO FIELD NOTE · VERIFIED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="gemma-local.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -276,12 +276,12 @@
         <article class="pane entry-card" data-tags="all gcp security python fastapi terraform quotas monitoring gke cloud-run oidc">
           <div class="pane__bar">
             <span>07 // GCP_QUOTA_REPORTER.HTML</span>
-            <span class="status-ok">[3D · OK]</span>
+            <span class="status-warn">[START HERE · 3D]</span>
           </div>
           <div class="pane__body">
             <h3>GCP Quota Reporter: Measuring Quotas Before Deployments Break</h3>
             <p>
-              Lessons from building an org-wide GCP quota scanner, what-if simulator, and empirical GKE cost discovery CLI and FastAPI service. Covers four-API stitching, fail-closed OIDC, and Cloud Run CPU throttling.
+              Four-API quota stitching (<code>ALIGN_NEXT_OLDER</code> vs <code>ALIGN_DELTA</code>), empirical GKE sandbox discovery, fail-closed OIDC and Cloud Run signature stripping, plus why Cloud Run HTTP services can orphan GKE clusters.
             </p>
             <div class="tags">
               <span class="tag tag--primary">GCP</span>
@@ -290,7 +290,7 @@
               <span class="tag">3D TOPOLOGY</span>
             </div>
             <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
-              <span class="text-dim" style="font-size:0.8rem;">-rw-r--r-- · LESSONS LEARNT</span>
+              <span class="text-dim" style="font-size:0.8rem;">REPO FIELD NOTE · VERIFIED DEC 2026</span>
               <a class="tbtn tbtn--lg" href="gcp-quota-reporter.html">[ READ_ENTRY → ]</a>
             </div>
           </div>
@@ -317,9 +317,9 @@
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>REPO // ZERO-POINT</span><span class="status-ok">[RULES]</span></div>
+          <div class="pane__bar"><span>REPO // ZERO-POINT</span><span>[RULES]</span></div>
           <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Single source of truth for 17 conditional agent rules and reusable workflows for Gemini CLI and Antigravity via <code>/zeropoint</code>.</p>
+            <p style="font-size:0.88rem;">Baseline repo of 20 agent rules (3 <code>always_on</code>, 17 conditional) and workflows for Gemini CLI and Antigravity via <code>/zeropoint</code>.</p>
             <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
               <a class="tbtn" href="https://github.com/dgulli/zero-point" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
               <a class="tbtn tbtn--amber" href="zero-point.html">[ LESSONS ]</a>
