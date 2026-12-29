@@ -1,6 +1,6 @@
 /* ============================================================
    FORGING WITH DAVE // Operating Console Three.js Engine
-   Presets: forge-grid, ssm-mcp, zero-point, my-ai-team, gemma-local, gcp-quota-reporter
+   Presets: forge-grid, ssm-mcp, zero-point, my-ai-team, gemma-local, gcp-quota-reporter, ai-patterns
    - GemBuddy-inspired slate (#050608 / #2d333b) + acid yellow (#d4ff00) + amber (#fbbf24)
    - Lightweight pointer-drag orbit (no scroll-wheel hijacking)
    - Persistent [ 3D: ON / OFF ] toggle via localStorage("forging_3d")
@@ -136,12 +136,12 @@ function buildForgeGrid(root) {
   ring2.rotation.set(Math.PI * 0.58, -0.35, 0.2);
   coreGroup.add(ring2);
 
-  // 7 orbiting repo/entry nodes connected to core
+  // 8 orbiting repo/entry nodes connected to core
   const satNodes = [];
   const paths = [];
   const origin = new THREE.Vector3(0, 0.25, 0);
-  for (let i = 0; i < 7; i++) {
-    const angle = (i / 7) * Math.PI * 2;
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
     const pos = new THREE.Vector3(Math.cos(angle) * 3.1, 0.25 + Math.sin(angle * 2) * 0.45, Math.sin(angle) * 2.1);
     const node = wireBox(0.32, 0.32, 0.32, i % 2 === 0 ? COLOR.green : COLOR.amber, 0.9);
     node.position.copy(pos);
@@ -727,6 +727,133 @@ function buildGcpQuotaReporter(root) {
   };
 }
 
+function buildAiPatterns(root) {
+  const group = new THREE.Group();
+  root.add(group);
+
+  const floor = new THREE.GridHelper(20, 20, COLOR.greenDim, COLOR.greenDim);
+  floor.position.y = -1.75;
+  floor.material.transparent = true;
+  floor.material.opacity = 0.32;
+  group.add(floor);
+
+  const paths = [];
+  const govPaths = [];
+
+  // Layer 1 (left): 3 User/Client entry points (Gemini Enterprise, Generic UI, Headless FastAPI)
+  const clientNodes = [];
+  const clientPositions = [
+    new THREE.Vector3(-3.55, 0.85, 0.3),
+    new THREE.Vector3(-3.55, 0.0, -0.2),
+    new THREE.Vector3(-3.55, -0.85, 0.3),
+  ];
+  clientPositions.forEach((p) => {
+    const n = wireBox(0.42, 0.34, 0.34, COLOR.green, 0.9);
+    n.position.copy(p);
+    group.add(n);
+    clientNodes.push(n);
+  });
+
+  // Layer 2 (mid-left): Agent Gateway + Model Armor Shield Ring
+  const gwPos = new THREE.Vector3(-1.65, 0, 0);
+  const gwPrism = wirePoly(new THREE.OctahedronGeometry(0.66, 0), COLOR.amber, 0.95);
+  gwPrism.position.copy(gwPos);
+  group.add(gwPrism);
+
+  const maRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.98, 0.015, 8, 64),
+    new THREE.MeshBasicMaterial({ color: COLOR.amber, transparent: true, opacity: 0.78 })
+  );
+  maRing.position.copy(gwPos);
+  maRing.rotation.y = Math.PI * 0.5;
+  group.add(maRing);
+
+  clientPositions.forEach((p) => {
+    group.add(lineSegment(p, gwPos, COLOR.greenDim, 0.65));
+    govPaths.push([p, gwPos]);
+  });
+
+  // Layer 3 (center-right): VPC-SC Perimeter Cage containing 5 Reference Agent Archetypes
+  const vpcCenter = new THREE.Vector3(0.75, 0.05, 0);
+  const vpcCage = wireBox(2.45, 2.35, 2.1, COLOR.greenDim, 0.85);
+  vpcCage.position.copy(vpcCenter);
+  group.add(vpcCage);
+
+  const spiffeRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.15, 0.012, 8, 72),
+    new THREE.MeshBasicMaterial({ color: COLOR.green, transparent: true, opacity: 0.55 })
+  );
+  spiffeRing.position.copy(vpcCenter);
+  spiffeRing.rotation.x = Math.PI * 0.5;
+  group.add(spiffeRing);
+
+  const archetypeGroup = new THREE.Group();
+  archetypeGroup.position.copy(vpcCenter);
+  group.add(archetypeGroup);
+
+  const archetypes = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2;
+    const local = new THREE.Vector3(Math.cos(a) * 0.78, Math.sin(a * 2) * 0.38, Math.sin(a) * 0.72);
+    const node = wireBox(0.28, 0.28, 0.28, COLOR.green, 0.96);
+    node.position.copy(local);
+    archetypeGroup.add(node);
+    archetypeGroup.add(lineSegment(new THREE.Vector3(0, 0, 0), local, COLOR.greenDim, 0.5));
+    archetypes.push(node);
+  }
+
+  group.add(lineSegment(gwPos, vpcCenter, COLOR.amber, 0.88));
+  govPaths.push([gwPos, vpcCenter]);
+
+  // Layer 4 (far right): Pattern C Tools (Cloud Run SharePoint MCP, Vertex AI Search, Google Search)
+  const toolNodes = [];
+  const toolPositions = [
+    new THREE.Vector3(3.35, 0.85, 0.25),
+    new THREE.Vector3(3.35, 0.0, -0.35),
+    new THREE.Vector3(3.35, -0.85, 0.25),
+  ];
+  toolPositions.forEach((p, idx) => {
+    const node = wirePoly(
+      idx === 0 ? new THREE.DodecahedronGeometry(0.32, 0) : new THREE.OctahedronGeometry(0.28, 0),
+      idx === 0 ? COLOR.amber : COLOR.green,
+      0.92
+    );
+    node.position.copy(p);
+    group.add(node);
+    group.add(lineSegment(vpcCenter, p, COLOR.green, 0.65));
+    toolNodes.push(node);
+    paths.push([vpcCenter, p], [p, vpcCenter]);
+  });
+
+  const updateToolPackets = makePackets(group, paths, 10, COLOR.green, 0.062);
+  const updateGovPackets = makePackets(group, govPaths, 8, COLOR.amber, 0.07);
+
+  return {
+    cameraPos: new THREE.Vector3(0, 1.35, 7.6),
+    lookAt: new THREE.Vector3(0, 0, 0),
+    fogDensity: 0.04,
+    update(dt, t) {
+      clientNodes.forEach((c, idx) => {
+        c.rotation.y = Math.sin(t * 0.6 + idx) * 0.25;
+      });
+      gwPrism.rotation.y = t * 0.55;
+      gwPrism.rotation.x = t * 0.25;
+      maRing.rotation.x = t * 0.75;
+      archetypeGroup.rotation.y = t * 0.3;
+      spiffeRing.rotation.z = -t * 0.25;
+      archetypes.forEach((n, idx) => {
+        n.rotation.y = t * 0.7 + idx;
+      });
+      toolNodes.forEach((n, idx) => {
+        n.rotation.y = -t * 0.6 + idx;
+        n.rotation.x = t * 0.3;
+      });
+      updateToolPackets(dt);
+      updateGovPackets(dt);
+    },
+  };
+}
+
 const PRESETS = {
   "forge-grid": buildForgeGrid,
   "ssm-mcp": buildSsmMcp,
@@ -734,6 +861,7 @@ const PRESETS = {
   "my-ai-team": buildMyAiTeam,
   "gemma-local": buildGemmaLocal,
   "gcp-quota-reporter": buildGcpQuotaReporter,
+  "ai-patterns": buildAiPatterns,
 };
 
 /* ============================================================
