@@ -48,8 +48,8 @@
           A single coding agent often grades its own broken work generously. MyAITeam splits cloud work into builders and skeptical auditors, and an audit of the repo itself exposed a classic subagent trap.
         </p>
         <div class="article-meta">
-          <span>STACK: <strong style="color:var(--primary)">CLAUDE CODE SUBAGENTS · GCP · AWS · TERRAFORM · ADK</strong></span>
-          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 9459F7C · DEC 2026</strong></span>
+          <span>STACK: <strong style="color:var(--primary)">GOOGLE ANTIGRAVITY SDK · CLAUDE CODE · GCP · AWS · TERRAFORM</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 32A648F · DEC 2026 (24 UNIT TESTS PASSING)</strong></span>
           <span>SOURCE: <a href="https://github.com/dgulli/MyAITeam" target="_blank" rel="noopener">GITHUB.COM/DGULLI/MYAITEAM</a></span>
         </div>
       </div>
@@ -74,10 +74,10 @@
       </div>
     </section>
 
-    <!-- 02. Four Real Lessons Learnt -->
+    <!-- 02. Five Real Lessons Learnt -->
     <section class="section boot" style="--d:2">
       <div class="section__head">
-        <h2>// 02. FOUR LESSONS LEARNT</h2>
+        <h2>// 02. FIVE LESSONS LEARNT</h2>
         <span class="section__kicker">SCAR TISSUE FROM THE REPO</span>
       </div>
       <div class="stack">
@@ -176,6 +176,28 @@ tools: Bash, Read, Grep, Glob
             </p>
           </div>
         </div>
+
+        <div class="pane" style="border-color:var(--primary);">
+          <div class="pane__bar"><span>LESSON_05 // ANTIGRAVITY PYTHON SDK</span><span class="status-ok">[COMMIT 32A648F]</span></div>
+          <div class="pane__body">
+            <h3>Enforce Auditor Policies and Parallel Gates With Google Antigravity SDK</h3>
+            <p>
+              Prompt conventions alone don't enforce read-only audits or hard CI exit codes. Adding the <code>agy/</code> package on <code>google-antigravity</code> solves both without duplicating any prompt files.
+            </p>
+            <p>
+              <code>agy/loader.py</code> parses all 15 root <code>*.md</code> personas directly into <code>SubagentConfig</code> definitions. Auditors strip <code>CREATE_FILE</code> and <code>EDIT_FILE</code> in <code>SubagentCapabilities</code> and run under a deny-by-default <code>hooks.policy</code> rule blocking mutating shell commands.
+            </p>
+            <p>
+              For CI gates, <code>myaiteam-agy audit</code> runs a <code>@beta.workflows.define</code> workflow fanning out across all four auditors in parallel and exits <code>1</code> on any <code>REJECTED</code> verdict.
+            </p>
+<pre><code># Verify all 15 agents and policy rules against google-antigravity==0.1.24
+uv sync --extra dev &amp;&amp; uv run pytest -v   # 24 passed in 0.27s
+
+# Run all 4 QA auditors in parallel using Vertex AI ADC (keyless)
+uv run myaiteam-agy audit "Verify least-privilege IAM and test coverage" \
+  --workspace /path/to/repo --vertex --project YOUR_PROJECT_ID</code></pre>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -220,10 +242,10 @@ tools: Bash, Read, Grep, Glob
           <div class="pane__bar"><span>LIMITS // REAL CONSTRAINTS</span><span class="status-warn">[OPEN]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Bash Can Still Mutate:</strong> Auditors are NOT strictly read-only. Omitting <code>Edit</code> and <code>Write</code> removes direct file-edit tools, but <code>Bash</code> can still write files or mutate cloud state unless restricted by shell and IAM permissions.</li>
-              <li><strong>No Hard Loop Gate:</strong> <code>APPROVED</code> and <code>REJECTED</code> are prompt conventions, not enforced CI hooks. You or an outer orchestrator must stop the loop.</li>
-              <li><strong>Same-Model Correlation:</strong> When builder and auditor use the same model family, independence comes from a fresh context and live CLI checks. Cross-model reviews (e.g., Gemini building, Claude reviewing) catch more blind spots.</li>
-              <li><strong>No Measured Baseline Yet:</strong> I haven't published catch-rate or token-cost benchmarks against a single-agent baseline.</li>
+              <li><strong>Shell Denylists Are Defence in Depth:</strong> In Claude Code, auditors omit <code>Edit</code>/<code>Write</code> but still have <code>Bash</code>. In <code>agy/</code>, <code>allow_shell=False</code> is the default; when shell is enabled, pair the regex denylist with read-only IAM roles.</li>
+              <li><strong>Gate Enforcement Depends on Runtime:</strong> In Claude Code, <code>APPROVED</code> and <code>REJECTED</code> are prompt conventions. Use <code>myaiteam-agy audit</code> when you want a deterministic exit code from a parallel four-auditor workflow.</li>
+              <li><strong>Same-Model Correlation:</strong> When builder and auditor share a model family, independence comes from a fresh context and live checks. Cross-model reviews (e.g., Gemini via Antigravity SDK paired with Claude Code) catch more blind spots.</li>
+              <li><strong>No Measured Catch-Rate Baseline Yet:</strong> The 24 pytest cases verify loading, capabilities, and shell policies, not live LLM catch rates against a single-agent baseline.</li>
             </ul>
           </div>
         </div>
