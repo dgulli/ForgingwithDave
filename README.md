@@ -9,6 +9,7 @@ Explore the published entries:
 - [Zero-Point: Stopping Agent Rule Drift](zero-point.html)
 - [MyAITeam: Separating Builders from Adversarial Auditors](my-ai-team.html)
 - [Gemma Local: Taming RDNA4 and Local Coding Agents](gemma-local.html)
+- [GCP Quota Reporter: Measuring Quotas Before Deployments Break](gcp-quota-reporter.html)
 - [Warhammer Old World: An interactive guide on how to start playing Warhammer the old world](old-world.html)
 
 Connect with Dave on [LinkedIn](https://www.linkedin.com/in/davegulli) or view his [portfolio and resume](https://dgulli.github.io/Dgulliresume/).

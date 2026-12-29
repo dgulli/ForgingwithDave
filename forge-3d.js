@@ -1,6 +1,6 @@
 /* ============================================================
    FORGING WITH DAVE // CRT Wireframe Three.js Engine
-   Presets: forge-grid, ssm-mcp, zero-point, my-ai-team, gemma-local
+   Presets: forge-grid, ssm-mcp, zero-point, my-ai-team, gemma-local, gcp-quota-reporter
    - Strict phosphor-green (#33ff00) + amber (#ffb000) CRT palette
    - Lightweight pointer-drag orbit (no scroll-wheel hijacking)
    - Persistent [ 3D: ON / OFF ] toggle via localStorage("forging_3d")
@@ -136,12 +136,12 @@ function buildForgeGrid(root) {
   ring2.rotation.set(Math.PI * 0.58, -0.35, 0.2);
   coreGroup.add(ring2);
 
-  // 6 orbiting repo/entry nodes connected to core
+  // 7 orbiting repo/entry nodes connected to core
   const satNodes = [];
   const paths = [];
   const origin = new THREE.Vector3(0, 0.25, 0);
-  for (let i = 0; i < 6; i++) {
-    const angle = (i / 6) * Math.PI * 2;
+  for (let i = 0; i < 7; i++) {
+    const angle = (i / 7) * Math.PI * 2;
     const pos = new THREE.Vector3(Math.cos(angle) * 3.1, 0.25 + Math.sin(angle * 2) * 0.45, Math.sin(angle) * 2.1);
     const node = wireBox(0.32, 0.32, 0.32, i % 2 === 0 ? COLOR.green : COLOR.amber, 0.9);
     node.position.copy(pos);
@@ -584,12 +584,156 @@ function buildGemmaLocal(root) {
   };
 }
 
+function buildGcpQuotaReporter(root) {
+  const group = new THREE.Group();
+  root.add(group);
+
+  const floor = new THREE.GridHelper(18, 18, COLOR.greenDim, COLOR.greenDim);
+  floor.position.y = -1.75;
+  floor.material.transparent = true;
+  floor.material.opacity = 0.28;
+  group.add(floor);
+
+  const paths = [];
+  const alertPaths = [];
+
+  // Left: Org root pyramid fanning into 4 discovered GCP project cubes
+  const orgPos = new THREE.Vector3(-3.35, 1.05, 0);
+  const orgNode = wirePoly(new THREE.ConeGeometry(0.45, 0.68, 4), COLOR.green, 0.95);
+  orgNode.position.copy(orgPos);
+  group.add(orgNode);
+
+  const projNodes = [];
+  const projOffsets = [
+    new THREE.Vector3(-3.65, -0.55, 0.75),
+    new THREE.Vector3(-3.05, -0.55, 0.45),
+    new THREE.Vector3(-3.65, -0.55, -0.65),
+    new THREE.Vector3(-2.95, -0.55, -0.55),
+  ];
+  const centerHub = new THREE.Vector3(0, 0.05, 0);
+  projOffsets.forEach((p) => {
+    const box = wireBox(0.32, 0.32, 0.32, COLOR.green, 0.85);
+    box.position.copy(p);
+    group.add(box);
+    group.add(lineSegment(orgPos, p, COLOR.greenDim, 0.65));
+    group.add(lineSegment(p, centerHub, COLOR.greenDim, 0.55));
+    projNodes.push(box);
+    paths.push([orgPos, p], [p, centerHub]);
+  });
+
+  // Center: Quota Gauge Cylinder + 70% Warning & 90% Critical Threshold Rings + 5 Live/Simulated Bars
+  const gaugeGroup = new THREE.Group();
+  gaugeGroup.position.set(0, -1.25, 0);
+  group.add(gaugeGroup);
+
+  const gaugeShell = wirePoly(new THREE.CylinderGeometry(1.38, 1.38, 2.55, 16, 1, true), COLOR.greenDim, 0.45);
+  gaugeShell.position.y = 1.28;
+  gaugeGroup.add(gaugeShell);
+
+  // 70% warning ring (amber)
+  const warnRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.42, 0.014, 8, 64),
+    new THREE.MeshBasicMaterial({ color: COLOR.amber, transparent: true, opacity: 0.85 })
+  );
+  warnRing.rotation.x = Math.PI * 0.5;
+  warnRing.position.y = 1.78;
+  gaugeGroup.add(warnRing);
+
+  // 90% critical ring (red)
+  const critRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.44, 0.016, 8, 64),
+    new THREE.MeshBasicMaterial({ color: COLOR.red, transparent: true, opacity: 0.9 })
+  );
+  critRing.rotation.x = Math.PI * 0.5;
+  critRing.position.y = 2.28;
+  gaugeGroup.add(critRing);
+
+  // 5 quota utilization bars pulsing through normal -> warning -> critical simulation
+  const bars = [];
+  const barCoords = [
+    [-0.65, 0],
+    [-0.32, 0.48],
+    [0.0, -0.42],
+    [0.36, 0.38],
+    [0.68, -0.1],
+  ];
+  barCoords.forEach(([bx, bz], idx) => {
+    const mat = new THREE.LineBasicMaterial({ color: COLOR.green, transparent: true, opacity: 0.92 });
+    const bar = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(0.24, 1.0, 0.24)), mat);
+    bar.position.set(bx, 0.5, bz);
+    gaugeGroup.add(bar);
+    bars.push({ bar, mat, phase: idx * 1.15, baseH: 0.95 + (idx % 3) * 0.35 });
+  });
+
+  // Right: FastAPI/CLI OIDC Gate (top), Pub/Sub Alert Beacon (middle), GKE Discovery Sandbox (bottom)
+  const apiPos = new THREE.Vector3(3.15, 0.95, 0);
+  const apiNode = wireBox(0.82, 0.52, 0.56, COLOR.green, 0.95);
+  apiNode.position.copy(apiPos);
+  group.add(apiNode);
+
+  const pubsubPos = new THREE.Vector3(3.25, -0.05, 0.55);
+  const pubsubNode = wirePoly(new THREE.OctahedronGeometry(0.36, 0), COLOR.amber, 0.95);
+  pubsubNode.position.copy(pubsubPos);
+  group.add(pubsubNode);
+
+  const gkePos = new THREE.Vector3(3.05, -1.0, -0.45);
+  const gkeNode = wirePoly(new THREE.DodecahedronGeometry(0.42, 0), COLOR.amber, 0.85);
+  gkeNode.position.copy(gkePos);
+  group.add(gkeNode);
+
+  group.add(lineSegment(centerHub, apiPos, COLOR.green, 0.72));
+  group.add(lineSegment(centerHub, pubsubPos, COLOR.amber, 0.78));
+  group.add(lineSegment(gkePos, centerHub, COLOR.greenDim, 0.65));
+
+  paths.push([centerHub, apiPos], [gkePos, centerHub]);
+  alertPaths.push([centerHub, pubsubPos]);
+
+  const updateTelemetry = makePackets(group, paths, 12, COLOR.green, 0.062);
+  const updateAlerts = makePackets(group, alertPaths, 4, COLOR.amber, 0.078);
+
+  return {
+    cameraPos: new THREE.Vector3(0.05, 1.25, 7.2),
+    lookAt: new THREE.Vector3(0, 0.05, 0),
+    fogDensity: 0.042,
+    update(dt, t) {
+      orgNode.rotation.y = t * 0.45;
+      projNodes.forEach((p, idx) => {
+        p.rotation.y = t * 0.55 + idx;
+      });
+      gaugeShell.rotation.y = t * 0.18;
+      apiNode.rotation.y = Math.sin(t * 0.6) * 0.25;
+      pubsubNode.rotation.y = -t * 0.9;
+      pubsubNode.rotation.x = t * 0.45;
+      gkeNode.rotation.y = t * 0.5;
+      gkeNode.rotation.z = t * 0.25;
+
+      // Animate simulated quota utilization bars crossing 70% (amber) and 90% (red)
+      bars.forEach((b) => {
+        const h = b.baseH + (Math.sin(t * 1.15 + b.phase) * 0.5 + 0.5) * 1.12;
+        b.bar.scale.y = h;
+        b.bar.position.y = h * 0.5;
+        if (h >= 2.22) {
+          b.mat.color.setHex(COLOR.red);
+        } else if (h >= 1.72) {
+          b.mat.color.setHex(COLOR.amber);
+        } else {
+          b.mat.color.setHex(COLOR.green);
+        }
+      });
+
+      updateTelemetry(dt);
+      updateAlerts(dt);
+    },
+  };
+}
+
 const PRESETS = {
   "forge-grid": buildForgeGrid,
   "ssm-mcp": buildSsmMcp,
   "zero-point": buildZeroPoint,
   "my-ai-team": buildMyAiTeam,
   "gemma-local": buildGemmaLocal,
+  "gcp-quota-reporter": buildGcpQuotaReporter,
 };
 
 /* ============================================================
