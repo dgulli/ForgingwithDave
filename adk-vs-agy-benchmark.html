@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ADK VS AGY SDK // LIVE VERTEX AI BENCHMARKS</title>
-  <meta name="description" content="Empirical Core 4 benchmark of Google ADK vs Antigravity Python SDK on Vertex AI gemini-3.8-flash: 11x-23x token gap, 2.3x faster verification via @hooks.stop, DeepEval metrics, and the policy.allow('finish') gotcha.">
+  <meta name="description" content="Field notes from benchmarking Google ADK against the Antigravity Python SDK live on Vertex AI gemini-3.8-flash: token bills, runaway loops, one-way handoffs, and the silent finish tool trap.">
   <meta name="theme-color" content="#0f1115">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,7 +37,7 @@
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
-        <span>ENTRY_09 // EMPIRICAL BENCHMARK</span>
+        <span>ENTRY_09 // FIELD BENCHMARK</span>
         <span>[UPDATED: DEC 2026]</span>
       </div>
       <div class="article-hero__body">
@@ -47,7 +47,7 @@
         </div>
         <h1>Google ADK vs Antigravity SDK: Live Vertex AI Benchmarks</h1>
         <p class="lede" style="margin-bottom:0;">
-          Picking between Google ADK and the Antigravity Python SDK from feature lists is a trap. I replicated four AIPatterns agents in both SDKs and measured them live on Vertex AI <code>gemini-3.8-flash</code>.
+          I kept getting asked when to pick Google ADK versus the Antigravity Python SDK. Feature matrices don't answer that, so I rebuilt four AIPatterns agents in both SDKs and ran them live against Vertex AI.
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">GOOGLE-ADK · GOOGLE-ANTIGRAVITY==0.1.24 · GEMINI-3.8-FLASH (GLOBAL) · DEEPEVAL</strong></span>
@@ -61,19 +61,19 @@
     <section class="section boot" style="--d:1">
       <div class="section__head">
         <h2>// 01. NOT AN "OR", IT'S AN "AND"</h2>
-        <span class="section__kicker">IN-PROCESS PYTHON VS LOCALHARNESS SUBPROCESS</span>
+        <span class="section__kicker">WHY THE RUNTIME BOUNDARY DRIVES EVERY NUMBER</span>
       </div>
       <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // CORE 4 BENCHMARK SETUP</span><span>[PR #1 · 76EEC89]</span></div>
+        <div class="pane__bar"><span>CONTEXT // CORE 4 TEST SETUP</span><span>[PR #1 · 76EEC89]</span></div>
         <div class="pane__body">
           <p>
-            Teams building on Google Cloud now have two first-party Python agent SDKs: <strong>Google ADK</strong> (<code>google-adk</code>) and the <strong>Antigravity Python SDK</strong> (<code>google-antigravity</code>). Every number below comes down to one architectural boundary.
+            Whenever two first-party SDKs ship from the same cloud, people immediately ask which one wins. Here, it's not an "or" conversation; it's an "and". Under the hood, almost every number in this benchmark comes down to one design choice.
           </p>
           <p>
-            <strong>ADK</strong> runs in-process Python with minimal prompt overhead and direct ties to Agent Runtime, Sessions, Memory Bank, SPIFFE, VPC-SC, Agent Gateway, and A2A. <strong>AGY</strong> spawns a compiled Go <code>localharness</code> subprocess (48 to 94 ms cold start; 41.5 MB wheel isolated in <code>[dependency-groups] agy</code>). That harness adds built-in tool policies, budgets, stop hooks, and local JSON persistence.
+            <strong>Google ADK</strong> (<code>google-adk</code>) stays in-process in Python with a lean prompt. It plugs straight into Agent Runtime, Sessions, Memory Bank, SPIFFE, VPC-SC, Agent Gateway, and A2A. <strong>Antigravity SDK</strong> (<code>google-antigravity</code>) spawns a compiled Go <code>localharness</code> subprocess (48 to 94 ms startup, 41.5 MB wheel isolated in <code>[dependency-groups] agy</code>). That harness gives you a safe pair of hands for policies, call budgets, stop hooks, and local JSON persistence.
           </p>
           <p>
-            In <a href="https://github.com/dgulli/aipatterns/tree/76eec89/src/agy_comparison" target="_blank" rel="noopener">src/agy_comparison/</a>, I replicated four <code>AIPatterns</code> agents reusing the exact same prompts and Python tools. AGY files ran 28 to 83 SLOC longer because they lock down built-in coding tools explicitly with <code>disabled_tools</code> and <code>policy.deny_all()</code>.
+            To keep things fair, I replicated four <code>AIPatterns</code> agents in <a href="https://github.com/dgulli/aipatterns/tree/76eec89/src/agy_comparison" target="_blank" rel="noopener">src/agy_comparison/</a> using the exact same prompts and Python tools. AGY files ended up 28 to 83 SLOC longer because you've got to lock down its built-in coding tools explicitly with <code>disabled_tools</code> and <code>policy.deny_all()</code>.
           </p>
           <div class="ttable-wrap">
             <table class="ttable">
@@ -82,7 +82,7 @@
                   <th>Pattern</th>
                   <th>ADK Implementation (SLOC)</th>
                   <th>AGY Replica (SLOC)</th>
-                  <th>Key Shift</th>
+                  <th>What Changed</th>
                 </tr>
               </thead>
               <tbody>
@@ -90,7 +90,7 @@
                   <td><strong><code>foundational</code></strong></td>
                   <td><code>SequentialAgent</code> + <code>LlmAgent</code> + <code>api_get</code> (17)</td>
                   <td><code>LocalAgentConfig</code> + <code>policy.allow("api_get")</code> + <code>BudgetConfig</code> (45)</td>
-                  <td>Explicit tool allowlist and call caps; coding tools disabled.</td>
+                  <td>Explicit tool allowlist and call caps; coding tools switched off.</td>
                 </tr>
                 <tr>
                   <td><strong><code>verification</code></strong></td>
@@ -102,13 +102,13 @@
                   <td><strong><code>conversational</code></strong></td>
                   <td><code>LlmAgent</code> + <code>sub_agents</code> (<code>transfer_to_agent</code>) (32)</td>
                   <td><code>LocalAgentConfig</code> + <code>SubagentConfig</code> (<code>invoke_subagent</code>) (81)</td>
-                  <td>Parent retains control instead of one-way handoff.</td>
+                  <td>Parent keeps control via in-band return instead of one-way handoff.</td>
                 </tr>
                 <tr>
                   <td><strong><code>graph</code></strong></td>
                   <td>ADK 2.0 <code>Workflow</code> + <code>@router</code> (60)</td>
                   <td><code>response_schema=RouteDecision</code> + Python <code>match</code> (143)</td>
-                  <td>Pydantic typed routing with <code>policy.allow("finish")</code>.</td>
+                  <td>Typed Pydantic routing with <code>policy.allow("finish")</code>.</td>
                 </tr>
               </tbody>
             </table>
@@ -120,15 +120,15 @@
     <!-- 02. Live Benchmark Numbers -->
     <section class="section boot" style="--d:2">
       <div class="section__head">
-        <h2>// 02. LIVE VERTEX AI BENCHMARK NUMBERS</h2>
-        <span class="section__kicker">GEMINI-3.8-FLASH · LOCATION=GLOBAL · DEEPEVAL + 12-QUERY MACRO-F1</span>
+        <h2>// 02. THE RAW NUMBERS</h2>
+        <span class="section__kicker">VERTEX AI GEMINI-3.8-FLASH · GLOBAL · DEEPEVAL + 12-QUERY MACRO-F1</span>
       </div>
       <div class="stack">
         <div class="pane">
           <div class="pane__bar"><span>OPERATIONAL METRICS // LATENCY &amp; TOKENS</span><span>[LIVE RUNS]</span></div>
           <div class="pane__body">
             <p>
-              All live tests ran via <a href="https://github.com/dgulli/aipatterns/blob/76eec89/scripts/compare_adk_vs_agy.py" target="_blank" rel="noopener">scripts/compare_adk_vs_agy.py</a> against Vertex AI Standard Mode (<code>gemini-3.8-flash</code>, <code>location="global"</code>) using identical YAML test cases and 12 balanced routing queries.
+              I ran both stacks through <a href="https://github.com/dgulli/aipatterns/blob/76eec89/scripts/compare_adk_vs_agy.py" target="_blank" rel="noopener">scripts/compare_adk_vs_agy.py</a> against Vertex AI Standard Mode (<code>gemini-3.8-flash</code>, <code>location="global"</code>) with the same YAML test cases and 12 balanced routing queries.
             </p>
             <div class="ttable-wrap">
               <table class="ttable">
@@ -211,7 +211,7 @@
               </table>
             </div>
             <p class="text-dim" style="font-size:0.84rem;margin-bottom:0;">
-              *On one terse ADK <code>foundational</code> prompt, the sandbox project's Model Armor floor setting returned <code>FinishReason.MODEL_ARMOR</code> with 0 tokens. On Run 2 it also intercepted 2/12 ADK <code>graph</code> queries, exposing why ADK 2.0 routers must handle <code>None</code> classifications defensively.
+              *Quick caveat on that ADK 2/3: our sandbox project's Model Armor floor setting flagged one terse ADK prompt (<code>FinishReason.MODEL_ARMOR</code>, 0 tokens). It also caught 2/12 ADK <code>graph</code> runs on Run 2, which is why ADK 2.0 routers need to handle <code>None</code> classifications safely.
             </p>
           </div>
         </div>
@@ -220,7 +220,7 @@
           <div class="pane__bar"><span>QUALITY METRICS // DEEPEVAL GEMINI JUDGE &amp; ROUTING MACRO-F1</span><span>[SCORED]</span></div>
           <div class="pane__body">
             <p>
-              DeepEval scored agentic behavior using <code>GeminiModel(model="gemini-3.8-flash", use_vertexai=True)</code>, while <code>graph</code> was scored deterministically against 12 labeled queries (4 <code>COMPLIANCE</code>, 4 <code>OPERATIONS</code>, 4 <code>GENERAL</code>).
+              DeepEval scored the agent runs using <code>GeminiModel(model="gemini-3.8-flash", use_vertexai=True)</code>, while <code>graph</code> got deterministic macro-F1 across 12 labeled queries (4 <code>COMPLIANCE</code>, 4 <code>OPERATIONS</code>, 4 <code>GENERAL</code>).
             </p>
             <div class="ttable-wrap">
               <table class="ttable">
@@ -312,42 +312,42 @@
               </table>
             </div>
             <p class="text-dim" style="font-size:0.84rem;margin-bottom:0;">
-              **Low <code>foundational</code> <code>TaskCompletion</code> is expected: <code>api_get</code> points to placeholder <code>https://api.example.com</code>. Both agents reported the DNS failure honestly instead of hallucinating data.
+              **Both SDKs look awful on <code>foundational</code> <code>TaskCompletion</code> on purpose: <code>api_get</code> hits placeholder <code>https://api.example.com</code>. Both agents reported the DNS error instead of making up data, which is exactly what you want.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 03. Five Empirical Findings & Gotchas -->
+    <!-- 03. Five Things That Bit Us Live -->
     <section class="section boot" style="--d:3">
       <div class="section__head">
-        <h2>// 03. FIVE EMPIRICAL FINDINGS &amp; GOTCHAS</h2>
-        <span class="section__kicker">WHAT ONLY SHOWS UP IN LIVE RUNS</span>
+        <h2>// 03. FIVE THINGS THAT BIT US LIVE</h2>
+        <span class="section__kicker">WHAT THE TABLES DON'T TELL YOU ON THEIR OWN</span>
       </div>
       <div class="stack">
         <div class="pane">
-          <div class="pane__bar"><span>FINDING_01 // TOKEN ECONOMICS</span><span class="status-ok">[ADK WINS 11X–23X]</span></div>
+          <div class="pane__bar"><span>LESSON_01 // TOKEN BILLS</span><span class="status-ok">[ADK WINS 11X–23X]</span></div>
           <div class="pane__body">
-            <h3>Harness Prompt Overhead Dominates Simple Turns</h3>
+            <h3>The Tax Isn't Process Startup, It's the Harness Prompt</h3>
             <p>
-              Even with built-in coding tools disabled, AGY's <code>localharness</code> injects its full agentic system prompt into every context. On <code>foundational</code>, ADK averaged 656 total tokens versus AGY's 15,242 (23.2x).
+              Going in, I expected AGY's Go subprocess cold start to be the main penalty. I was wrong. Spawning <code>localharness</code> took 48 to 94 ms, which disappears behind a multi-second LLM call.
             </p>
             <p>
-              On <code>conversational</code>, ADK averaged 3,731 tokens versus AGY's 42,121 (11.3x). Multi-step AGY peaked at 71,105 tokens because each <code>invoke_subagent</code> spawns a fresh harness prompt. Subprocess startup (48 to 94 ms) was trivial; prompt tokens are the real cost.
+              What actually hits your bill is the built-in harness system prompt. Even with every coding tool turned off, AGY burned 23.2x more tokens on <code>foundational</code> and 11.3x more on <code>conversational</code>. Multi-step fan-out spiked to 71,105 tokens because every <code>invoke_subagent</code> spins up a brand-new harness context. If you're serving high-volume simple turns, ADK wins hands down.
             </p>
           </div>
         </div>
 
         <div class="pane pane--amber">
-          <div class="pane__bar pane__bar--amber"><span>FINDING_02 // LOOP CONTROL</span><span class="status-warn">[AGY WINS 2.3X]</span></div>
+          <div class="pane__bar pane__bar--amber"><span>LESSON_02 // RUNAWAY LOOPS</span><span class="status-warn">[AGY WINS 2.3X]</span></div>
           <div class="pane__body">
-            <h3 class="text-amber">AGY's <code>@hooks.stop</code> Beats Unbounded ADK <code>LoopAgent</code></h3>
+            <h3 class="text-amber"><code>@hooks.stop</code> Saved Us From an Unbounded <code>LoopAgent</code></h3>
             <p>
-              On <code>verification</code>, ADK's <code>LoopAgent(max_iterations=10)</code> kept cycling without an explicit <code>exit_loop</code> tool call. It burned 42.8 s p50 latency, 24,275 average tokens, and scored <code>0.000</code> on DeepEval <code>StepEfficiency</code>.
+              This is where AGY really earned its keep. Without an explicit <code>exit_loop</code> tool, ADK's <code>LoopAgent(max_iterations=10)</code> kept burning retries until the ceiling (42.8 s p50, <code>0.000</code> <code>StepEfficiency</code>).
             </p>
             <p>
-              AGY's <code>@hooks.stop</code> inspects <code>data.response_text</code> after every turn and stops immediately once <code>VALIDATION_PASSED</code> or <code>FAIL</code> appears. That cut p50 latency 2.3x to 18.3 s, trimmed tokens 16% (20,320), and lifted <code>StepEfficiency</code> to <code>0.500</code> (<code>AnswerRelevancy</code> <code>1.000</code> vs <code>0.885</code>).
+              With AGY's <code>@hooks.stop</code>, I could inspect <code>data.response_text</code> in plain Python after every turn and kill the loop the second <code>VALIDATION_PASSED</code> or <code>FAIL</code> appeared. Consequently, AGY ran 2.3x faster (18.3 s), used 16% fewer tokens than ADK despite its bigger prompt, and jumped <code>StepEfficiency</code> to <code>0.500</code>.
             </p>
 <pre><code># src/agy_comparison/verification.py
 @hooks.stop
@@ -362,27 +362,27 @@ async def require_validation_passed(data: types.StopArgs) -> types.StopHookResul
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>FINDING_03 // SUBAGENT ORCHESTRATION</span><span>[HANDOFF VS RETURN]</span></div>
+          <div class="pane__bar"><span>LESSON_03 // ONE-WAY HANDOFFS</span><span>[IN-BAND RETURN]</span></div>
           <div class="pane__body">
-            <h3>Parent-Retained Delegation vs One-Way Transfer</h3>
+            <h3>ADK's <code>transfer_to_agent</code> Doesn't Come Back</h3>
             <p>
-              On the multi-step <code>conversational</code> test, ADK's <code>sub_agents</code> used <code>transfer_to_agent</code> to hand control to <code>data_lookup_agent</code>. That sub-agent answered the user directly and never transferred back to run <code>task_executor_agent</code>, dropping pattern <code>ToolCorrectness</code> to <code>0.833</code>.
+              Here's a sneaky ADK trap that looks fine on single-step demos and fails on multi-step prompts. Standard ADK <code>sub_agents</code> use <code>transfer_to_agent</code>, which hands off control one-way. On our two-step case, <code>data_lookup_agent</code> queried the data, replied straight to the user, and never handed back to <code>task_executor_agent</code> (<code>0.833</code> <code>ToolCorrectness</code>).
             </p>
             <p>
-              AGY's <code>SubagentConfig</code> invoked both subagents in sequence and returned results to the parent router, hitting <code>1.000</code> <code>ToolCorrectness</code> at 71,105 tokens. To fix ADK without paying AGY's token tax, wrap ADK sub-agents as <code>AgentTool</code> so control returns to the parent.
+              AGY's <code>invoke_subagent</code> uses an in-band return back to the parent router, so both subagents ran cleanly (<code>1.000</code> <code>ToolCorrectness</code>). Just one consideration: you don't need to pay AGY's 71k token bill to fix this in ADK. Wrap your ADK sub-agents as <code>AgentTool</code> so control returns to the parent.
             </p>
           </div>
         </div>
 
         <div class="pane pane--error">
-          <div class="pane__bar pane__bar--error"><span>FINDING_04 // CRITICAL AGY GOTCHA</span><span class="status-err">[POLICY.ALLOW("FINISH")]</span></div>
+          <div class="pane__bar pane__bar--error"><span>LESSON_04 // THE SILENT FINISH TRAP</span><span class="status-err">[POLICY.ALLOW("FINISH")]</span></div>
           <div class="pane__body">
-            <h3 class="text-err"><code>policy.deny_all()</code> Silently Breaks <code>response_schema</code></h3>
+            <h3 class="text-err"><code>policy.deny_all()</code> Quietly Breaks <code>response_schema</code></h3>
             <p>
-              On our first live <code>graph</code> pass, AGY cratered to 4/12 (33.3% accuracy, <code>0.1667</code> macro-F1), sending every query to the <code>GENERAL</code> fallback. Inspecting the raw trace exposed a subtle internal rule.
+              Our very first live run on the <code>graph</code> router cratered to 4/12 (33.3% accuracy, <code>0.1667</code> macro-F1). Every single prompt fell through to <code>GENERAL</code>, and nothing threw an exception.
             </p>
             <p>
-              AGY implements Pydantic <code>response_schema</code> via an internal <code>"finish"</code> tool call. Passing <code>policy.deny_all()</code> alone blocked <code>"finish"</code>, burned <code>max_model_calls=2</code>, and returned <code>structured_output() == None</code>. Adding <code>policy.allow("finish")</code> jumped AGY to 12/12 (<code>1.0000</code> accuracy and macro-F1) and cut average tokens from 15,040 to 10,440. ADK 2.0 scored 11/12 (<code>0.9153</code> macro-F1) at 1,864 tokens.
+              Under the hood, AGY implements Pydantic <code>response_schema</code> through an internal <code>"finish"</code> tool call. Because we'd locked the classifier down with <code>policy.deny_all()</code>, AGY quietly blocked <code>"finish"</code>, burned its 2-call budget, and handed back <code>structured_output() == None</code>. Adding <code>policy.allow("finish")</code> fixed it on the spot: 12/12 (<code>1.0000</code> macro-F1) and tokens dropped from 15,040 to 10,440 (vs ADK 2.0's 11/12 at 1,864 tokens).
             </p>
 <pre><code># src/agy_comparison/graph.py (commit 76eec89)
 return LocalAgentConfig(
@@ -390,7 +390,7 @@ return LocalAgentConfig(
     system_instructions=CLASSIFIER_INSTRUCTION,
     response_schema=RouteDecision,
     capabilities=types.CapabilitiesConfig(enable_subagents=False, disabled_tools=all_builtin_coding_tools()),
-    # Without policy.allow("finish"), structured_output() returns None!
+    # Leave out policy.allow("finish") and structured_output() silently returns None!
     policies=[policy.deny_all(), policy.allow("finish")],
     budget_config=types.BudgetConfig(max_model_calls=2),
 )</code></pre>
@@ -398,15 +398,15 @@ return LocalAgentConfig(
         </div>
 
         <div class="pane">
-          <div class="pane__bar"><span>FINDING_05 // METRIC DISCIPLINE</span><span>[NO VANITY SCORES]</span></div>
+          <div class="pane__bar"><span>LESSON_05 // METRIC DISCIPLINE</span><span>[NO VANITY SCORES]</span></div>
           <div class="pane__body">
-            <h3>Exclude Metrics Your Workload Cannot Meaningfully Produce</h3>
+            <h3>Skip the Vanity Metrics Your Workload Can't Produce</h3>
             <p>
-              DeepEval agentic metrics and routing macro-F1 fit Core 4 because these agents emit discrete tool calls, natural-language answers, and categorical labels. I intentionally excluded two popular metric families from this harness:
+              It's tempting to throw every ML acronym at an eval script so the report looks impressive. Let's keep it honest. DeepEval and routing macro-F1 fit discrete tool calls and category labels, so we deliberately left two popular metric families out:
             </p>
             <ul class="tlist">
-              <li><strong>Brier Score &amp; ECE:</strong> Calibration metrics require continuous predicted probabilities (<code>p in [0, 1]</code>). Discrete tool calls and categorical labels don't emit calibrated probabilities.</li>
-              <li><strong>Recall@k, MRR &amp; NDCG:</strong> Ranking metrics measure corpus retrieval against graded relevance sets. None of Core 4 search a document corpus; those metrics belong on the <code>research</code> RAG archetype instead.</li>
+              <li><strong>No Brier / ECE:</strong> Calibration scores need continuous predicted probabilities (<code>p in [0, 1]</code>). Discrete tool calls and categorical routes don't give you calibrated probabilities.</li>
+              <li><strong>No Recall@k / MRR / NDCG:</strong> Ranking metrics only make sense when you're searching a document corpus with graded ground truth. None of Core 4 do RAG; save those for the <code>research</code> archetype.</li>
             </ul>
           </div>
         </div>
@@ -446,18 +446,21 @@ return LocalAgentConfig(
     <!-- 05. Decision Guide & Reproduction -->
     <section class="section boot" style="--d:5">
       <div class="section__head">
-        <h2>// 05. WHEN TO PICK WHICH &amp; REPRODUCING IT</h2>
-        <span class="section__kicker">PRACTICAL SELECTION + COMMANDS</span>
+        <h2>// 05. WHERE I'D ACTUALLY USE EACH</h2>
+        <span class="section__kicker">PRAGMATIC SELECTION + REPRO COMMANDS</span>
       </div>
       <div class="grid-2">
         <div class="pane">
-          <div class="pane__bar"><span>DECISION // PLATFORM &amp; OPS BOUNDARIES</span><span class="status-ok">[GUIDE]</span></div>
+          <div class="pane__bar"><span>DECISION // PLATFORM &amp; OPS TRADE-OFFS</span><span class="status-ok">[GUIDE]</span></div>
           <div class="pane__body">
+            <p>
+              Ultimately, don't force one SDK to do both jobs. Keep your architecture simple and pick based on where the agent lives:
+            </p>
             <ul class="tlist">
-              <li><strong>Pick Google ADK:</strong> High-volume cloud APIs, customer chatbots, and regulated FSI workloads needing 11x to 23x lower token cost. It gives you native Sessions, Memory Bank, SPIFFE, VPC-SC, Agent Gateway, and A2A.</li>
-              <li><strong>Pick Antigravity SDK:</strong> Autonomous coding agents, repo audits, CI pipelines, strict <code>policy.deny_all()</code> sandboxes, programmatic <code>@hooks.stop</code> loops, and local JSON persistence (<code>save_dir</code>).</li>
-              <li><strong>Isolate the Wheel:</strong> Keep <code>google-antigravity</code> (41.5 MB Go binary wheel) and <code>deepeval</code> inside <code>[dependency-groups] agy</code> so ADK Agent Runtime exports stay pure Python.</li>
-              <li><strong>Auth Note:</strong> Go's <code>localharness</code> strictly rejects stale Workspace RAPT tokens (<code>invalid_rapt</code>); refresh with <code>gcloud auth application-default login</code> before live runs.</li>
+              <li><strong>When ADK wins:</strong> High-volume APIs, chatbots, and regulated FSI workloads needing 11x to 23x lower token bills. You also get native Sessions, Memory Bank, SPIFFE, VPC-SC, Agent Gateway, and A2A.</li>
+              <li><strong>When AGY wins:</strong> Autonomous coding agents, repo audits, CI pipelines, strict <code>policy.deny_all()</code> sandboxes, programmatic <code>@hooks.stop</code> loops, and local JSON persistence (<code>save_dir</code>).</li>
+              <li><strong>Packaging hygiene:</strong> Keep <code>google-antigravity</code> (41.5 MB wheel) and <code>deepeval</code> isolated in <code>[dependency-groups] agy</code> so ADK Agent Runtime exports stay pure Python.</li>
+              <li><strong>Auth gotcha:</strong> Go's <code>localharness</code> rejects stale Workspace RAPT tokens (<code>invalid_rapt</code>) way stricter than Python does. Run <code>gcloud auth application-default login</code> first.</li>
             </ul>
           </div>
         </div>
