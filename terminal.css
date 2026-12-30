@@ -37,6 +37,7 @@ html {
   font-size: 15px;
   line-height: 1.65;
   scroll-behavior: smooth;
+  scroll-padding-top: 64px;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -62,9 +63,24 @@ body {
 }
 
 :focus-visible {
-  outline: 1px dashed var(--primary);
+  outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
+
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -80px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--primary);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.skip-link:focus { top: 8px; }
+
+main:focus { outline: none; }
 
 a {
   color: var(--primary);
@@ -73,6 +89,17 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+/* Links inside running text need more than colour to stand out */
+:is(p, li, td) a:not(.tbtn) {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+:is(p, li, td) a:not(.tbtn):hover {
+  text-decoration-thickness: 2px;
 }
 
 h1, h2, h3, h4 {
@@ -93,6 +120,11 @@ h2 {
   color: var(--primary);
 }
 
+h1, h2, h3 { text-wrap: balance; }
+
+/* h3 by document order, sized as a minor heading */
+.h-minor { font-size: 1rem; }
+
 p { margin: 0; }
 ul { margin: 0; padding: 0; list-style: none; }
 
@@ -103,6 +135,7 @@ code {
   color: var(--secondary);
   padding: 1px 6px;
   font-size: 0.9em;
+  overflow-wrap: break-word;
 }
 
 pre {
@@ -157,7 +190,7 @@ main.wrap {
   justify-content: space-between;
   gap: 10px 18px;
   min-height: 44px;
-  padding: 8px 0;
+  padding: 8px 20px;
 }
 
 .tmux-session {
@@ -213,6 +246,8 @@ main.wrap {
   text-transform: uppercase;
   letter-spacing: 0.06em;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: background-color 0.1s, color 0.1s, border-color 0.1s;
 }
@@ -232,7 +267,7 @@ main.wrap {
 
 .tbtn--amber {
   color: var(--secondary);
-  border-color: rgba(255, 176, 0, 0.45);
+  border-color: rgba(251, 191, 36, 0.45);
 }
 
 .tbtn--amber:hover {
@@ -245,6 +280,14 @@ main.wrap {
   padding: 9px 16px;
   font-size: 0.9rem;
   border-color: var(--primary);
+  /* Long article CTAs may wrap; short card buttons may not */
+  white-space: normal;
+  flex-shrink: 1;
+}
+
+.entry-card .tbtn--lg {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 /* ---------- Blinking Cursor ---------- */
@@ -265,6 +308,9 @@ main.wrap {
 
 /* ---------- ASCII Banner & Masthead ---------- */
 .ascii-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 4ch;
   margin: 0 0 18px;
   padding: 0;
   background: transparent;
@@ -277,6 +323,8 @@ main.wrap {
   overflow-x: auto;
   overflow-y: hidden;
   letter-spacing: 0;
+  font-weight: 400;
+  text-transform: none;
 }
 
 .prompt-line {
@@ -318,6 +366,7 @@ main.wrap {
 
 /* ---------- Tmux Window Panes (Cards) ---------- */
 .pane {
+  min-width: 0;
   background: var(--bg-pane);
   border: 1px solid var(--border);
   display: flex;
@@ -330,7 +379,7 @@ main.wrap {
 }
 
 .pane--amber {
-  border-color: rgba(255, 176, 0, 0.4);
+  border-color: rgba(251, 191, 36, 0.4);
 }
 
 .pane--amber:hover {
@@ -338,7 +387,7 @@ main.wrap {
 }
 
 .pane--error {
-  border-color: rgba(255, 51, 51, 0.5);
+  border-color: rgba(248, 113, 113, 0.5);
 }
 
 .pane__bar {
@@ -381,6 +430,13 @@ main.wrap {
   flex-direction: column;
   gap: 14px;
   flex: 1;
+  min-width: 0;
+}
+
+/* Keep prose to a readable measure; code, tables and grids stay full width */
+.pane__body > p,
+.pane__body > .tlist > li {
+  max-width: 84ch;
 }
 
 /* ---------- Status & Tag Chips ---------- */
@@ -398,7 +454,7 @@ main.wrap {
 }
 
 .tag {
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -409,7 +465,7 @@ main.wrap {
 }
 
 .tag--amber {
-  border-color: rgba(255, 176, 0, 0.45);
+  border-color: rgba(251, 191, 36, 0.45);
   color: var(--secondary);
 }
 
@@ -457,7 +513,8 @@ main.wrap {
 
 @media (max-width: 680px) {
   .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
-  html { font-size: 14px; }
+  .tmux-bar { position: static; }
+  html { scroll-padding-top: 16px; }
 }
 
 /* ---------- Terminal List ---------- */
@@ -510,7 +567,7 @@ main.wrap {
   font-family: var(--font);
   font-size: 0.92rem;
   caret-color: var(--primary);
-  outline: none;
+  min-height: 32px;
 }
 
 .shell-input::placeholder {
@@ -533,7 +590,7 @@ main.wrap {
 /* ---------- Flow Steps & ASCII Connectors ---------- */
 .step-row {
   display: grid;
-  grid-template-columns: 64px 1fr;
+  grid-template-columns: 64px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
   padding: 16px;
@@ -542,7 +599,7 @@ main.wrap {
 }
 
 .step-row--amber {
-  border-color: rgba(255, 176, 0, 0.5);
+  border-color: rgba(251, 191, 36, 0.5);
 }
 
 .step-num {
@@ -634,6 +691,8 @@ main.wrap {
   gap: 10px 20px;
 }
 
+.tfooter__links a { padding: 4px 0; }
+
 .tfooter__links {
   display: flex;
   flex-wrap: wrap;
@@ -660,8 +719,8 @@ main.wrap {
 }
 
 .viz-controls .tbtn {
-  padding: 2px 7px;
-  font-size: 0.72rem;
+  padding: 3px 8px;
+  font-size: 0.78rem;
 }
 
 .viz-viewport {
@@ -700,7 +759,7 @@ main.wrap {
   justify-content: space-between;
   gap: 8px;
   pointer-events: none;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-dim);
@@ -788,11 +847,24 @@ main.wrap {
 }
 
 @media (max-width: 680px) {
-  .viz-viewport { height: 260px; }
-  .viz-viewport--hero { height: 190px; }
+  /* Legend sits under the scene instead of covering it */
+  .viz-viewport, .viz-viewport--hero { height: auto; }
+  .viz-canvas { height: 260px; }
+  .viz-viewport--hero .viz-canvas { height: 190px; }
+  .viz-hud { position: static; padding: 10px 12px; border-top: 1px solid var(--border); }
+  .step-row { grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px 12px; }
+  .ttable th, .ttable td { padding: 9px 10px; }
+}
+
+@media (pointer: coarse) {
+  .tbtn, .viz-controls .tbtn { min-height: 44px; }
+  .tmux-badge, .tfooter__links a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* 16px stops iOS zooming the page when the field is focused */
+  .shell-input { min-height: 44px; font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .cursor, .boot { animation: none !important; }
-  body::after { display: none; }
+  .pane, .tbtn { transition: none; }
 }

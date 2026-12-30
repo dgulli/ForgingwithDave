@@ -136,12 +136,12 @@ function buildForgeGrid(root) {
   ring2.rotation.set(Math.PI * 0.58, -0.35, 0.2);
   coreGroup.add(ring2);
 
-  // 8 orbiting repo/entry nodes connected to core
+  // 9 orbiting repo/entry nodes connected to core
   const satNodes = [];
   const paths = [];
   const origin = new THREE.Vector3(0, 0.25, 0);
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2;
+  for (let i = 0; i < 9; i++) {
+    const angle = (i / 9) * Math.PI * 2;
     const pos = new THREE.Vector3(Math.cos(angle) * 3.1, 0.25 + Math.sin(angle * 2) * 0.45, Math.sin(angle) * 2.1);
     const node = wireBox(0.32, 0.32, 0.32, i % 2 === 0 ? COLOR.green : COLOR.amber, 0.9);
     node.position.copy(pos);
@@ -854,6 +854,125 @@ function buildAiPatterns(root) {
   };
 }
 
+function buildAdkVsAgy(root) {
+  const group = new THREE.Group();
+  root.add(group);
+
+  const floor = new THREE.GridHelper(18, 18, COLOR.greenDim, COLOR.greenDim);
+  floor.position.y = -1.75;
+  floor.material.transparent = true;
+  floor.material.opacity = 0.28;
+  group.add(floor);
+
+  const adkPaths = [];
+  const agyPaths = [];
+
+  // Center: Shared Vertex AI gemini-3.8-flash core
+  const vertexPos = new THREE.Vector3(0, 0.1, 0);
+  const vertexCore = wirePoly(new THREE.IcosahedronGeometry(0.66, 0), COLOR.amber, 0.96);
+  vertexCore.position.copy(vertexPos);
+  group.add(vertexCore);
+
+  const vertexHalo = new THREE.Mesh(
+    new THREE.TorusGeometry(0.98, 0.014, 8, 64),
+    new THREE.MeshBasicMaterial({ color: COLOR.green, transparent: true, opacity: 0.65 })
+  );
+  vertexHalo.position.copy(vertexPos);
+  vertexHalo.rotation.x = Math.PI * 0.42;
+  group.add(vertexHalo);
+
+  // Left lane: Google ADK in-process Python + managed cloud platform satellites
+  const adkPos = new THREE.Vector3(-2.65, 0.1, 0);
+  const adkBox = wireBox(1.15, 0.92, 0.86, COLOR.green, 0.95);
+  adkBox.position.copy(adkPos);
+  group.add(adkBox);
+
+  const adkRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.012, 8, 56),
+    new THREE.MeshBasicMaterial({ color: COLOR.green, transparent: true, opacity: 0.5 })
+  );
+  adkRing.position.copy(adkPos);
+  adkRing.rotation.y = Math.PI * 0.5;
+  group.add(adkRing);
+
+  const adkSats = [];
+  const adkOffsets = [
+    new THREE.Vector3(-3.35, 1.25, 0.55),
+    new THREE.Vector3(-3.35, -1.05, 0.55),
+    new THREE.Vector3(-2.15, 1.2, -0.85),
+  ];
+  adkOffsets.forEach((p) => {
+    const sat = wirePoly(new THREE.OctahedronGeometry(0.22, 0), COLOR.green, 0.88);
+    sat.position.copy(p);
+    group.add(sat);
+    group.add(lineSegment(adkPos, p, COLOR.greenDim, 0.65));
+    adkSats.push(sat);
+    adkPaths.push([adkPos, p], [p, adkPos]);
+  });
+
+  group.add(lineSegment(adkPos, vertexPos, COLOR.green, 0.9));
+  adkPaths.push([adkPos, vertexPos], [vertexPos, adkPos]);
+
+  // Right lane: Antigravity SDK Go localharness subprocess + policy/stop-hook shields
+  const agyPos = new THREE.Vector3(2.65, 0.1, 0);
+  const agyCage = wireBox(1.48, 1.25, 1.12, COLOR.amber, 0.92);
+  agyCage.position.copy(agyPos);
+  group.add(agyCage);
+
+  const agyCore = wirePoly(new THREE.DodecahedronGeometry(0.42, 0), COLOR.green, 0.95);
+  agyCore.position.copy(agyPos);
+  group.add(agyCore);
+
+  const policyRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.06, 0.015, 8, 64),
+    new THREE.MeshBasicMaterial({ color: COLOR.amber, transparent: true, opacity: 0.78 })
+  );
+  policyRing.position.copy(agyPos);
+  policyRing.rotation.x = Math.PI * 0.5;
+  group.add(policyRing);
+
+  const agySats = [];
+  const agyOffsets = [
+    new THREE.Vector3(3.4, 1.25, -0.55),
+    new THREE.Vector3(3.4, -1.05, -0.55),
+    new THREE.Vector3(2.1, -1.1, 0.85),
+  ];
+  agyOffsets.forEach((p) => {
+    const sat = wireBox(0.28, 0.28, 0.28, COLOR.amber, 0.9);
+    sat.position.copy(p);
+    group.add(sat);
+    group.add(lineSegment(agyPos, p, COLOR.greenDim, 0.65));
+    agySats.push(sat);
+    agyPaths.push([agyPos, p], [p, agyPos]);
+  });
+
+  group.add(lineSegment(agyPos, vertexPos, COLOR.amber, 0.9));
+  agyPaths.push([agyPos, vertexPos], [vertexPos, agyPos]);
+
+  const updateAdkPackets = makePackets(group, adkPaths, 10, COLOR.green, 0.062);
+  const updateAgyPackets = makePackets(group, agyPaths, 10, COLOR.amber, 0.068);
+
+  return {
+    cameraPos: new THREE.Vector3(0, 1.35, 7.6),
+    lookAt: new THREE.Vector3(0, 0.05, 0),
+    fogDensity: 0.04,
+    update(dt, t) {
+      vertexCore.rotation.y = t * 0.45;
+      vertexCore.rotation.x = t * 0.22;
+      vertexHalo.rotation.z = -t * 0.35;
+      adkBox.rotation.y = Math.sin(t * 0.5) * 0.2;
+      adkRing.rotation.x = t * 0.6;
+      agyCage.rotation.y = -Math.sin(t * 0.45) * 0.18;
+      agyCore.rotation.y = -t * 0.7;
+      policyRing.rotation.z = t * 0.55;
+      adkSats.forEach((s, idx) => { s.rotation.y = t * 0.8 + idx; });
+      agySats.forEach((s, idx) => { s.rotation.y = -t * 0.75 + idx; });
+      updateAdkPackets(dt);
+      updateAgyPackets(dt);
+    },
+  };
+}
+
 const PRESETS = {
   "forge-grid": buildForgeGrid,
   "ssm-mcp": buildSsmMcp,
@@ -862,6 +981,7 @@ const PRESETS = {
   "gemma-local": buildGemmaLocal,
   "gcp-quota-reporter": buildGcpQuotaReporter,
   "ai-patterns": buildAiPatterns,
+  "adk-vs-agy": buildAdkVsAgy,
 };
 
 /* ============================================================

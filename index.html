@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FORGING WITH DAVE // BUILD LOG</title>
   <meta name="description" content="Build log, interactive 3D architecture guides and lessons learnt by Dave Gulli across SSM_MCP, zero-point, MyAITeam, gemma-local, ADK and Google Cloud.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,6 +16,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
   <header class="tmux-bar">
     <div class="wrap tmux-bar__inner">
       <div class="tmux-session">
@@ -21,7 +24,7 @@
         <span class="tmux-path">dave@gcp:<strong>~/build-log</strong></span>
       </div>
       <nav class="tmux-nav" aria-label="Primary">
-        <a class="tbtn is-active" href="./">[ INDEX ]</a>
+        <a class="tbtn is-active" href="./" aria-current="page">[ INDEX ]</a>
         <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
         <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
         <a class="tbtn" href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
@@ -30,15 +33,20 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- Hero / Masthead -->
     <section class="section boot" style="--d:0">
-<pre class="ascii-banner" aria-label="Forging with Dave">███████╗ ██████╗ ██████╗  ██████╗ ██╗███╗   ██╗ ██████╗     ██╗    ██╗██╗████████╗██╗  ██╗    ██████╗  █████╗ ██╗   ██╗███████╗
-██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██║████╗  ██║██╔════╝     ██║    ██║██║╚══██╔══╝██║  ██║    ██╔══██╗██╔══██╗██║   ██║██╔════╝
-█████╗  ██║   ██║██████╔╝██║  ███╗██║██╔██╗ ██║██║  ███╗    ██║ █╗ ██║██║   ██║   ███████║    ██║  ██║███████║██║   ██║█████╗
-██╔══╝  ██║   ██║██╔══██╗██║   ██║██║██║╚██╗██║██║   ██║    ██║███╗██║██║   ██║   ██╔══██║    ██║  ██║██╔══██║╚██╗ ██╔╝██╔══╝
-██║     ╚██████╔╝██║  ██║╚██████╔╝██║██║ ╚████║╚██████╔╝    ╚███╔███╔╝██║   ██║   ██║  ██║    ██████╔╝██║  ██║ ╚████╔╝ ███████╗
-╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝ ╚═════╝      ╚══╝╚══╝ ╚═╝   ╚═╝   ╚═╝  ╚═╝    ╚═════╝ ╚═╝  ╚═╝  ╚═══╝  ╚══════╝</pre>
+<h1 class="ascii-banner" aria-label="Forging with Dave"><span aria-hidden="true">███████╗ ██████╗ ██████╗  ██████╗ ██╗███╗   ██╗ ██████╗
+██╔════╝██╔═══██╗██╔══██╗██╔════╝ ██║████╗  ██║██╔════╝
+█████╗  ██║   ██║██████╔╝██║  ███╗██║██╔██╗ ██║██║  ███╗
+██╔══╝  ██║   ██║██╔══██╗██║   ██║██║██║╚██╗██║██║   ██║
+██║     ╚██████╔╝██║  ██║╚██████╔╝██║██║ ╚████║╚██████╔╝
+╚═╝      ╚═════╝ ╚═╝  ╚═╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝ ╚═════╝</span><span aria-hidden="true">██╗    ██╗██╗████████╗██╗  ██╗    ██████╗  █████╗ ██╗   ██╗███████╗
+██║    ██║██║╚══██╔══╝██║  ██║    ██╔══██╗██╔══██╗██║   ██║██╔════╝
+██║ █╗ ██║██║   ██║   ███████║    ██║  ██║███████║██║   ██║█████╗
+██║███╗██║██║   ██║   ██╔══██║    ██║  ██║██╔══██║╚██╗ ██╔╝██╔══╝
+╚███╔███╔╝██║   ██║   ██║  ██║    ██████╔╝██║  ██║ ╚████╔╝ ███████╗
+ ╚══╝╚══╝ ╚═╝   ╚═╝   ╚═╝  ╚═╝    ╚═════╝ ╚═╝  ╚═╝  ╚═══╝  ╚══════╝</span></h1>
 
       <div class="prompt-line">
         <span class="prompt-user">dave@forging:~$</span>
@@ -59,11 +67,11 @@
           </div>
         </div>
         <div class="viz-viewport viz-viewport--hero" data-forge-viewport>
-          <canvas class="viz-canvas" data-forge-scene="forge-grid" aria-label="Interactive CRT wireframe 3D forge core and orbiting entry nodes"></canvas>
+          <canvas class="viz-canvas" role="img" data-forge-scene="forge-grid" aria-label="Interactive CRT wireframe 3D forge core and orbiting entry nodes"></canvas>
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">THREE.JS // DRAG OR HOVER TO ORBIT</span>
             <div class="viz-hud__legend">
-              <span class="status-ok">[YELLOW] FORGE CORE + 8 ENTRIES</span>
+              <span class="status-ok">[YELLOW] FORGE CORE + 9 ENTRIES</span>
               <span class="status-warn">[AMBER] TELEMETRY PACKETS</span>
             </div>
           </div>
@@ -90,9 +98,9 @@
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[08 OK]</span></div>
+          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[09 OK]</span></div>
           <div class="pane__body" style="padding:12px 14px;gap:4px;">
-            <div class="meter"><span class="status-ok">[██████████]</span> 8 PUBLISHED</div>
+            <div class="meter"><span class="status-ok">[██████████]</span> 9 PUBLISHED</div>
             <div class="text-dim" style="font-size:0.84rem;">Melbourne, AU · UTC+11</div>
           </div>
         </div>
@@ -114,13 +122,13 @@
             placeholder="type 'help', 'ls', 'open 03', '3d off', or filter..."
           >
           <div class="tags">
-            <button class="tbtn is-active" type="button" data-filter="all">[ --ALL ]</button>
-            <button class="tbtn" type="button" data-filter="adk">[ --ADK ]</button>
-            <button class="tbtn" type="button" data-filter="gcp">[ --GCP ]</button>
-            <button class="tbtn" type="button" data-filter="mcp">[ --MCP ]</button>
-            <button class="tbtn" type="button" data-filter="agents">[ --AGENTS ]</button>
-            <button class="tbtn" type="button" data-filter="local-ai">[ --LOCAL-AI ]</button>
-            <button class="tbtn" type="button" data-filter="security">[ --SECURITY ]</button>
+            <button class="tbtn is-active" type="button" data-filter="all" aria-pressed="true">[ --ALL ]</button>
+            <button class="tbtn" type="button" data-filter="adk" aria-pressed="false">[ --ADK ]</button>
+            <button class="tbtn" type="button" data-filter="gcp" aria-pressed="false">[ --GCP ]</button>
+            <button class="tbtn" type="button" data-filter="mcp" aria-pressed="false">[ --MCP ]</button>
+            <button class="tbtn" type="button" data-filter="agents" aria-pressed="false">[ --AGENTS ]</button>
+            <button class="tbtn" type="button" data-filter="local-ai" aria-pressed="false">[ --LOCAL-AI ]</button>
+            <button class="tbtn" type="button" data-filter="security" aria-pressed="false">[ --SECURITY ]</button>
           </div>
         </div>
         <div id="shellOutput" class="shell-output" aria-live="polite"></div>
@@ -318,6 +326,29 @@
             </div>
           </div>
         </article>
+
+        <article class="pane entry-card" data-tags="all adk gcp agents security antigravity agy benchmark deepeval vertex-ai gemini">
+          <div class="pane__bar">
+            <span>09 // ADK_VS_AGY_BENCHMARK.HTML</span>
+            <span>[DEC 2026 · 3D]</span>
+          </div>
+          <div class="pane__body">
+            <h3>Google ADK vs Antigravity SDK: Live Vertex AI Benchmarks</h3>
+            <p>
+              Core 4 live benchmarks on <code>gemini-3.8-flash</code> (PR #1, commit <code>76eec89</code>): 11x to 23x token gap, 2.3x faster verification via <code>@hooks.stop</code>, DeepEval metrics, 1.000 routing macro-F1, and the <code>policy.allow("finish")</code> gotcha.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">ADK VS AGY</span>
+              <span class="tag">BENCHMARK</span>
+              <span class="tag tag--amber">DEEPEVAL / F1</span>
+              <span class="tag">3D TOPOLOGY</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">EMPIRICAL BENCHMARK · VERIFIED DEC 2026</span>
+              <a class="tbtn tbtn--lg" href="adk-vs-agy-benchmark.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -380,12 +411,13 @@
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>REPO // AIPATTERNS</span><span>[TERRAFORM / ADK 2.X]</span></div>
+          <div class="pane__bar"><span>REPO // AIPATTERNS</span><span>[TERRAFORM / ADK + AGY]</span></div>
           <div class="pane__body" style="padding:16px;">
-            <p style="font-size:0.88rem;">Enterprise GCP AI reference stack: 13 Terraform modules (Agent Gateway, VPC-SC, Model Armor, FinOps), 6 ADK 2.x workflows, 5 archetypes, and SharePoint MCP.</p>
+            <p style="font-size:0.88rem;">Enterprise GCP AI reference stack: 13 Terraform modules (<code>~&gt; 7.0</code>), 6 ADK 2.x workflows, 5 archetypes, SharePoint MCP, and Core 4 ADK vs AGY SDK benchmarks (PR #1).</p>
             <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
               <a class="tbtn" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ OPEN_REPO → ]</a>
               <a class="tbtn tbtn--amber" href="ai-patterns.html">[ LESSONS ]</a>
+              <a class="tbtn tbtn--amber" href="adk-vs-agy-benchmark.html">[ BENCHMARK ]</a>
             </div>
           </div>
         </div>
@@ -418,7 +450,8 @@
         "05": "my-ai-team.html", "5": "my-ai-team.html",
         "06": "gemma-local.html", "6": "gemma-local.html",
         "07": "gcp-quota-reporter.html", "7": "gcp-quota-reporter.html",
-        "08": "ai-patterns.html", "8": "ai-patterns.html"
+        "08": "ai-patterns.html", "8": "ai-patterns.html",
+        "09": "adk-vs-agy-benchmark.html", "9": "adk-vs-agy-benchmark.html"
       };
 
       function applyFilter(term) {
@@ -433,11 +466,18 @@
         return shown;
       }
 
+      function markActive(name) {
+        btns.forEach(function (x) {
+          var on = x.dataset.filter === name;
+          x.classList.toggle("is-active", on);
+          x.setAttribute("aria-pressed", String(on));
+        });
+      }
+
       btns.forEach(function (b) {
         b.addEventListener("click", function () {
-          btns.forEach(function (x) { x.classList.remove("is-active"); });
-          b.classList.add("is-active");
           var f = b.dataset.filter;
+          markActive(f);
           input.value = f === "all" ? "" : "--" + f;
           var n = applyFilter(f);
           out.textContent = "[OK] filter=" + f + " :: " + n + " entry(s) matched";
@@ -446,9 +486,19 @@
 
       input.addEventListener("input", function () {
         var v = input.value.trim().replace(/^--/, "");
-        if (!v || v === "help" || v === "ls" || v === "whoami" || v === "clear" || v.indexOf("open ") === 0 || v.indexOf("3d") === 0) return;
-        btns.forEach(function (x) { x.classList.remove("is-active"); });
-        applyFilter(v);
+        var c = v.toLowerCase();
+        // Empty box or a command: show every entry again rather than leaving a stale filter on
+        if (!v || c === "help" || c.indexOf("ls") === 0 || c === "whoami" || c === "clear" || c.indexOf("open") === 0 || c.indexOf("3d") === 0) {
+          markActive("all");
+          applyFilter("all");
+          out.textContent = "";
+          return;
+        }
+        markActive(null);
+        var n = applyFilter(v);
+        out.textContent = n
+          ? "[OK] matched " + n + " entry(s) for '" + v + "'"
+          : "[ERR] no entries matched '" + v + "'. Type 'help' or 'clear'.";
       });
 
       input.addEventListener("keydown", function (e) {
@@ -459,14 +509,14 @@
           out.textContent = "";
           input.value = "";
           applyFilter("all");
-          btns.forEach(function (x) { x.classList.toggle("is-active", x.dataset.filter === "all"); });
+          markActive("all");
           return;
         }
         if (cmd === "help" || cmd === "--help") {
           out.textContent =
             "COMMANDS:\n" +
             "  ls           list published entries\n" +
-            "  open 01..08  open entry by number\n" +
+            "  open 01..09  open entry by number\n" +
             "  3d on|off    toggle CRT Three.js viewports\n" +
             "  whoami       operator profile\n" +
             "  clear        reset filter & output\n" +
@@ -480,7 +530,8 @@
             "05  my-ai-team.html           MyAITeam: AGY SDK & Auditors       [3D]\n" +
             "06  gemma-local.html          Gemma Local: RDNA4 & OpenCode      [3D]\n" +
             "07  gcp-quota-reporter.html   GCP Quota Reporter & Simulation    [3D]\n" +
-            "08  ai-patterns.html          AIPatterns: Enterprise GCP Stack   [3D]";
+            "08  ai-patterns.html          AIPatterns: Enterprise GCP Stack   [3D]\n" +
+            "09  adk-vs-agy-benchmark.html ADK vs AGY SDK Live Benchmarks   [3D]";
         } else if (cmd === "whoami") {
           out.textContent = "dave_gulli :: Forward Deployed Engineer (L7) @ Google Cloud | Melbourne, AU | https://dgulli.github.io/Dgulliresume/";
         } else if (cmd === "3d on" || cmd === "3d off" || cmd === "3d toggle") {
@@ -497,7 +548,7 @@
           if (ROUTES[key]) {
             location.href = ROUTES[key];
           } else {
-            out.textContent = "[ERR] unknown entry '" + key + "'. Try 'open 01' through 'open 08'.";
+            out.textContent = "[ERR] unknown entry '" + key + "'. Try 'open 01' through 'open 09'.";
           }
         } else {
           var n = applyFilter(cmd.replace(/^--/, ""));

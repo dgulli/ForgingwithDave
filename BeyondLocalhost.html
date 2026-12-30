@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BEYOND LOCALHOST // ADK &amp; CLOUD RUN AUTH ON GCP</title>
   <meta name="description" content="A technical guide to securing ADK agents calling authenticated Cloud Run MCP tools on Google Cloud with OIDC tokens, least-privilege IAM, and private egress.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="terminal.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
   <header class="tmux-bar">
     <div class="wrap tmux-bar__inner">
       <div class="tmux-session">
@@ -26,7 +29,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
@@ -99,7 +102,7 @@
             <div class="step-row">
               <div class="step-num">01</div>
               <div>
-                <h4 style="margin-bottom:4px;">Agent Invocation</h4>
+                <h3 class="h-minor" style="margin-bottom:4px;">Agent Invocation</h3>
                 <p>A user prompt triggers the ADK agent, which selects an external MCP tool hosted on Cloud Run.</p>
               </div>
             </div>
@@ -108,7 +111,7 @@
             <div class="step-row">
               <div class="step-num">02</div>
               <div>
-                <h4 style="margin-bottom:4px;">Dynamic Identity Token Minting</h4>
+                <h3 class="h-minor" style="margin-bottom:4px;">Dynamic Identity Token Minting</h3>
                 <p>The agent's HTTP client calls the metadata server using its attached runtime service account. It fetches a Google-signed OIDC ID token with the Cloud Run base URL as <code>audience</code>. Impersonation is only needed for local laptop tests or explicit cross-SA delegation.</p>
               </div>
             </div>
@@ -117,7 +120,7 @@
             <div class="step-row">
               <div class="step-num">03</div>
               <div>
-                <h4 style="margin-bottom:4px;">Authenticated Request</h4>
+                <h3 class="h-minor" style="margin-bottom:4px;">Authenticated Request</h3>
                 <p>The ADK MCP client attaches <code>Authorization: Bearer &lt;TOKEN&gt;</code> on the outbound HTTPS call. Tokens expire after 1 hour, so long sessions must mint or refresh dynamically rather than caching a static token.</p>
               </div>
             </div>
@@ -126,7 +129,7 @@
             <div class="step-row">
               <div class="step-num">04</div>
               <div>
-                <h4 style="margin-bottom:4px;">Cloud Run Front-End Validation</h4>
+                <h3 class="h-minor" style="margin-bottom:4px;">Cloud Run Front-End Validation</h3>
                 <p>Cloud Run checks network ingress first, then validates the JWT signature, expiry, and <code>aud</code> claim. Finally, it verifies the caller holds an invoker role on that exact service.</p>
               </div>
             </div>
@@ -135,7 +138,7 @@
             <div class="step-row">
               <div class="step-num">05</div>
               <div>
-                <h4 style="margin-bottom:4px;">MCP Tool Execution</h4>
+                <h3 class="h-minor" style="margin-bottom:4px;">MCP Tool Execution</h3>
                 <p>Once authorized, the MCP container executes the tool under its own scoped runtime service account to query backend services such as Spanner or BigQuery.</p>
               </div>
             </div>
@@ -144,7 +147,7 @@
             <div class="step-row step-row--amber">
               <div class="step-num">06</div>
               <div>
-                <h4 class="text-amber" style="margin-bottom:4px;">Response or Failure Status</h4>
+                <h3 class="h-minor text-amber" style="margin-bottom:4px;">Response or Failure Status</h3>
                 <p>Valid requests return tool output. Failures return different status codes before your container runs: <code>401</code> for invalid/expired/wrong-audience tokens, <code>403</code> for missing IAM invoker permissions, and <code>404</code> (or <code>403</code>) when ingress rejects the network path.</p>
               </div>
             </div>
@@ -230,17 +233,17 @@
           <div class="grid-3">
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--primary);">
               <div class="status-ok" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 01]</div>
-              <h4 style="margin-bottom:8px;">Internal Ingress</h4>
+              <h3 class="h-minor" style="margin-bottom:8px;">Internal Ingress</h3>
               <p style="font-size:0.88rem;">Deploy Cloud Run with <code>--ingress=internal</code> so public callers are dropped before auth.</p>
             </div>
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--secondary);">
               <div class="status-warn" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 02]</div>
-              <h4 class="text-amber" style="margin-bottom:8px;">PSC Egress</h4>
+              <h3 class="h-minor text-amber" style="margin-bottom:8px;">PSC Egress</h3>
               <p style="font-size:0.88rem;">Attach Agent Engine to a Private Service Connect interface inside your VPC.</p>
             </div>
             <div style="padding:16px;background:var(--bg-code);border:1px solid var(--border);border-top:3px solid var(--primary);">
               <div class="status-ok" style="font-size:0.78rem;margin-bottom:6px;">[LAYER 03]</div>
-              <h4 style="margin-bottom:8px;">PSC Endpoint + DNS</h4>
+              <h3 class="h-minor" style="margin-bottom:8px;">PSC Endpoint + DNS</h3>
               <p style="font-size:0.88rem;">Resolve <code>*.run.app</code> or your custom domain to a PSC endpoint or internal LB inside your VPC, and test the exact hop end-to-end.</p>
             </div>
           </div>

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MYAITEAM // BUILDERS, AUDITORS &amp; A REAL FRONTMATTER BUG</title>
   <meta name="description" content="Field notes from designing MyAITeam Claude Code subagents, including the broken tools: frontmatter bug that prevented auditors from launching.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,6 +16,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
   <header class="tmux-bar">
     <div class="wrap tmux-bar__inner">
       <div class="tmux-session">
@@ -31,7 +34,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
@@ -282,7 +285,7 @@ uv run myaiteam-agy audit "Verify least-privilege IAM and test coverage" \
           </div>
         </div>
         <div class="viz-viewport" data-forge-viewport>
-          <canvas class="viz-canvas" data-forge-scene="my-ai-team" aria-label="Interactive 3D wireframe diagram of MyAITeam builders and QA auditors"></canvas>
+          <canvas class="viz-canvas" role="img" data-forge-scene="my-ai-team" aria-label="Interactive 3D wireframe diagram of MyAITeam builders and QA auditors"></canvas>
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">WEBGL // DRAG TO ORBIT</span>
             <div class="viz-hud__legend">

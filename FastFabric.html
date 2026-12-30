@@ -5,12 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAST FRAMEWORK // CLOUD FOUNDATION FABRIC STAGES &amp; TRADE-OFFS</title>
   <meta name="description" content="Field reference to Google Cloud Foundation Fabric FAST deployment stages, Terraform module patterns, GCP vs AWS mental-model shifts, and when not to use FAST.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="terminal.css">
 </head>
 <body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
   <header class="tmux-bar">
     <div class="wrap tmux-bar__inner">
       <div class="tmux-session">
@@ -27,7 +30,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
@@ -200,11 +203,11 @@
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Global VPC</h4>
+                <h3 class="h-minor" style="margin-bottom:6px;">[+ GCP] Global VPC</h3>
                 <p style="font-size:0.88rem;">A VPC is global. Subnets in <code>australia-southeast1</code> and <code>us-east1</code> share one VPC without peering.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Regional VPC</h4>
+                <h3 class="h-minor text-amber" style="margin-bottom:6px;">[~ AWS] Regional VPC</h3>
                 <p style="font-size:0.88rem;">A VPC belongs to one region. Cross-region routing needs VPC Peering or Transit Gateway.</p>
               </div>
             </div>
@@ -216,11 +219,11 @@
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Org &gt; Folders &gt; Projects</h4>
+                <h3 class="h-minor" style="margin-bottom:6px;">[+ GCP] Org &gt; Folders &gt; Projects</h3>
                 <p style="font-size:0.88rem;">IAM bindings and Org Policies inherit strictly down the tree, simplifying centralized governance.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] Organizations &amp; OUs</h4>
+                <h3 class="h-minor text-amber" style="margin-bottom:6px;">[~ AWS] Organizations &amp; OUs</h3>
                 <p style="font-size:0.88rem;">Accounts are hard isolation units grouped in OUs, with guardrails enforced via Service Control Policies (SCPs).</p>
               </div>
             </div>
@@ -232,11 +235,11 @@
           <div class="pane__body">
             <div class="grid-2">
               <div style="border-left:3px solid var(--primary);padding-left:14px;">
-                <h4 style="margin-bottom:6px;">[+ GCP] Service Accounts Are Both Identity and Resource</h4>
+                <h3 class="h-minor" style="margin-bottom:6px;">[+ GCP] Service Accounts Are Both Identity and Resource</h3>
                 <p style="font-size:0.88rem;">A Service Account is a principal you bind roles to. It is also a resource with its own IAM policy controlling who can attach or impersonate it.</p>
               </div>
               <div style="border-left:3px solid var(--secondary);padding-left:14px;">
-                <h4 class="text-amber" style="margin-bottom:6px;">[~ AWS] IAM Roles Are Assumed Identities</h4>
+                <h3 class="h-minor text-amber" style="margin-bottom:6px;">[~ AWS] IAM Roles Are Assumed Identities</h3>
                 <p style="font-size:0.88rem;">An AWS IAM Role is also an IAM identity with an attached trust policy; workloads assume it via STS to receive short-lived credentials.</p>
               </div>
             </div>

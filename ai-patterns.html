@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AIPATTERNS // ENTERPRISE AGENT ARCHITECTURE FOR REGULATED GCP</title>
   <meta name="description" content="Field notes from building AIPatterns (commit 2ed34dc): 13 Terraform modules pinned to ~> 7.0, perimeter-first SPIFFE VPC-SC bootstrap, FinOps labels, doc/code audits, and Google ADK vs Antigravity Python SDK.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -14,6 +16,7 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
   <header class="tmux-bar">
     <div class="wrap tmux-bar__inner">
       <div class="tmux-session">
@@ -23,6 +26,7 @@
       <nav class="tmux-nav" aria-label="Primary">
         <a class="tbtn" href="./">[ ← CD .. ]</a>
         <a class="tbtn" href="gcp-quota-reporter.html">[ PREV: QUOTA REPORTER ]</a>
+        <a class="tbtn" href="adk-vs-agy-benchmark.html">[ NEXT: ADK VS AGY → ]</a>
         <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
         <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
         <a class="tbtn" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ REPO ]</a>
@@ -30,7 +34,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="main" tabindex="-1">
     <!-- Hero Pane -->
     <header class="article-hero boot" style="--d:0">
       <div class="pane__bar pane__bar--solid">
@@ -232,7 +236,7 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
           </div>
         </div>
         <div class="viz-viewport" data-forge-viewport>
-          <canvas class="viz-canvas" data-forge-scene="ai-patterns" aria-label="Interactive 3D wireframe diagram of AIPatterns target architecture from clients through Agent Gateway, VPC-SC 5 archetypes, and Pattern C tools"></canvas>
+          <canvas class="viz-canvas" role="img" data-forge-scene="ai-patterns" aria-label="Interactive 3D wireframe diagram of AIPatterns target architecture from clients through Agent Gateway, VPC-SC 5 archetypes, and Pattern C tools"></canvas>
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">WEBGL // TARGET ARCH · DRAG TO ORBIT</span>
             <div class="viz-hud__legend">
@@ -309,8 +313,11 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
               </tbody>
             </table>
           </div>
-          <p style="margin-bottom:0;">
+          <p>
             <strong>Practical pairing:</strong> run Antigravity SDK agents in CI to audit Terraform, enforce guardrails, and review PRs. Deploy Google ADK agents inside <code>AIPatterns</code> to serve regulated business users on GCP.
+          </p>
+          <p style="margin-bottom:0;">
+            <strong>Want live numbers?</strong> Read <a href="adk-vs-agy-benchmark.html">Entry 09: Google ADK vs Antigravity SDK Live Vertex AI Benchmarks</a> for the Core 4 <code>gemini-3.8-flash</code> results. It covers the 11x to 23x token gap, 2.3x faster verification via <code>@hooks.stop</code>, 1.000 routing macro-F1, and the <code>policy.allow("finish")</code> gotcha.
           </p>
         </div>
       </div>
@@ -354,6 +361,7 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
       <span>ENTRY 08 // AIPATTERNS // VERIFIED DEC 2026</span>
       <div class="tfooter__links">
         <a href="gcp-quota-reporter.html">[ PREV: QUOTA REPORTER ]</a>
+        <a href="adk-vs-agy-benchmark.html">[ NEXT: ADK VS AGY → ]</a>
         <a href="./">[ INDEX ]</a>
         <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
         <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
