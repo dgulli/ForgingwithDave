@@ -48,7 +48,7 @@
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">TERRAFORM (13 MODULES) · ADK 2.X · AGENT GATEWAY · MODEL ARMOR · VPC-SC</strong></span>
-          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 2ED34DC (CI RUN 52461909586 · 292 PASSED)</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">COMMIT 2ED34DC · 292 PASSED, 15 SKIPPED (LOCAL)</strong></span>
           <span>SOURCE: <a href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">GITHUB.COM/DGULLI/AIPATTERNS</a></span>
         </div>
       </div>
@@ -121,13 +121,16 @@
             </p>
 <pre><code># 1. Apply VPC-SC perimeter first (agent_identity_principals = [])
 # 2. Mint an identity-only runtime inside the perimeter (no agent code yet)
-uv run python scripts/deploy_agent.py --project-id $PROJECT --identity-only
+uv run python scripts/deploy_agent.py --project-id $PROJECT \
+  --display-name "Research Agent" --identity-only
 #    -> prints RESOURCE_NAME and EFFECTIVE_IDENTITY (SPIFFE principal)
 
-# 3. Allowlist the SPIFFE principal in tfvars (or use principalSet://) and re-apply Terraform
+# 3. Allowlist it in tfvars as "principal://&lt;EFFECTIVE_IDENTITY&gt;" (add the prefix if missing),
+#    or use a principalSet://, then re-apply Terraform
 # 4. Push agent code in place via client.runtimes.update() to keep the allowlisted identity
 uv run python scripts/deploy_agent.py --project-id $PROJECT \
-  --agent-dir src/archetypes/research --update-resource-name "$RESOURCE_NAME"</code></pre>
+  --display-name "Research Agent" --agent-dir src/archetypes/research \
+  --update-resource-name "$RESOURCE_NAME"</code></pre>
             <p>
               Watch for lifecycle churn too: recreating a runtime mints a new SPIFFE principal and breaks per-agent allowlists. <code>deploy_agent.py</code> also now rejects mutually exclusive <code>--network-attachment</code> and gateway flags up front, directing gateway-governed private egress to an <code>AgentConnectivityTemplate</code>.
             </p>
@@ -146,7 +149,7 @@ uv run python scripts/deploy_agent.py --project-id $PROJECT \
             </p>
 <pre><code># Preferred path in commit 2ed34dc: pass labels at deploy time (AgentRuntimeConfig.labels)
 uv run python scripts/deploy_agent.py --project-id $PROJECT \
-  --agent-dir src/archetypes/research \
+  --display-name "Research Agent" --agent-dir src/archetypes/research \
   --label team=platform --label environment=staging --label cost-center=cc-4201
 
 # scripts/label_agent.py now stays strictly as a standalone backfill/re-label helper</code></pre>
@@ -199,13 +202,13 @@ fi</code></pre>
           <div class="pane__body">
             <h3>Expect Framework Transition Seams in Fast-Moving Agent SDKs</h3>
             <p>
-              Commit <code>2ed34dc</code> passed all four GitHub Actions jobs in CI run <code>52461909586</code> (Lint, Terraform Validate, Security Guardrails, Test). All 292 credential-free tests pass while still surfacing ADK 2.x deprecation warnings:
+              Commit <code>2ed34dc</code> passed Lint, Terraform Validate, Security Guardrails, and Test in CI run <code>52461909586</code>; the credentialed Terraform Plan job was skipped. The CI test job ran 266 tests and skipped 41, mostly because Terraform isn't set up in that job. With Terraform installed locally, 292 pass and 15 skip, still surfacing ADK 2.x deprecation warnings:
             </p>
 <pre><code>$ uv run pytest tests/ -q
 src/workflows/parallel/agent.py:71: DeprecationWarning:
   SequentialAgent is deprecated in favor of Workflow and will be removed
   in a future version. Workflow cannot yet be used as an LlmAgent sub-agent.
-292 passed (credential-free, CI run 52461909586 green)</code></pre>
+292 passed, 15 skipped, 14 warnings in 30.35s</code></pre>
             <p>
               None of our <code>sequential</code>, <code>parallel</code>, or <code>loop</code> templates nest under an <code>LlmAgent</code>, so that nested sub-agent limit isn't blocking them. I kept both the new ADK 2.0 <code>Workflow</code> graph template (<code>src/workflows/graph/</code>) and the legacy templates side-by-side as migration examples.
             </p>
@@ -324,7 +327,7 @@ src/workflows/parallel/agent.py:71: DeprecationWarning:
           <div class="pane__bar"><span>LIMITS // CURRENT REPO CONSTRAINTS</span><span class="status-warn">[READ FIRST]</span></div>
           <div class="pane__body">
             <ul class="tlist tlist--amber">
-              <li><strong>Validation Scope (No Always-On Stack):</strong> Commit <code>2ed34dc</code> passed 292 credential-free tests and all four CI jobs (<code>52461909586</code>). Terraform plan tests still need GCP credentials, and no combined VPC-SC plus Agent Gateway stack stays continuously deployed.</li>
+              <li><strong>Validation Scope (No Always-On Stack):</strong> Commit <code>2ed34dc</code> passes 292 tests locally without GCP credentials (266 in CI, where Terraform-dependent tests skip). The 15 Terraform plan tests still need credentials, and no combined VPC-SC plus Agent Gateway stack stays continuously deployed.</li>
               <li><strong>Split Environment Wiring:</strong> Agent Gateway stays behind a flag in <code>sandbox</code> (IAP <code>DRY_RUN</code>). Meanwhile, <code>module "vpc_sc"</code> and Pattern C Cloud Run stay commented out in <code>dev</code> and <code>staging</code>.</li>
               <li><strong>Remaining FinOps &amp; CI Gaps:</strong> Per-request Gemini billing labels aren't wired in <code>src/</code> yet. Live <code>model_armor_check.py</code> checks also stay local until a CI sandbox template and IAM permissions exist.</li>
               <li><strong>Audit Fixes Now Landed:</strong> Commit <code>2ed34dc</code> fixed <code>docs/017</code> VPC-SC ordering, pinned all 13 modules to <code>~&gt; 7.0</code>, and aligned <code>pattern_verifier.py</code>'s docstring. It also added <code>--identity-only</code>, <code>--update-resource-name</code>, <code>--label</code>, and PSC/Gateway checks to <code>deploy_agent.py</code>.</li>
