@@ -28,7 +28,7 @@
         <a class="tbtn" href="ai-patterns.html">[ PREV: AIPATTERNS ]</a>
         <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
         <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
-        <a class="tbtn" href="https://github.com/dgulli/aipatterns/pull/1" target="_blank" rel="noopener">[ PR #1 ]</a>
+        <a class="tbtn" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ REPO ]</a>
       </nav>
     </div>
   </header>
@@ -51,8 +51,8 @@
         </p>
         <div class="article-meta">
           <span>STACK: <strong style="color:var(--primary)">GOOGLE-ADK · GOOGLE-ANTIGRAVITY==0.1.24 · GEMINI-3.8-FLASH (GLOBAL) · DEEPEVAL</strong></span>
-          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">PR #1 (COMMIT 76EEC89 · FEAT/AGY-SDK-COMPARISON · 5/5 CI GREEN)</strong></span>
-          <span>SOURCE: <a href="https://github.com/dgulli/aipatterns/blob/76eec89/docs/adk-vs-agy-sdk-comparison.md" target="_blank" rel="noopener">ADK-VS-AGY-SDK-COMPARISON.MD</a></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">MAIN (COMMIT B3DD063 · 5/5 CI GREEN)</strong></span>
+          <span>SOURCE: <a href="https://github.com/dgulli/aipatterns/blob/main/docs/adk-vs-agy-sdk-comparison.md" target="_blank" rel="noopener">ADK-VS-AGY-SDK-COMPARISON.MD</a></span>
         </div>
       </div>
     </header>
@@ -64,7 +64,7 @@
         <span class="section__kicker">WHY THE RUNTIME BOUNDARY DRIVES EVERY NUMBER</span>
       </div>
       <div class="pane">
-        <div class="pane__bar"><span>CONTEXT // CORE 4 TEST SETUP</span><span>[PR #1 · 76EEC89]</span></div>
+        <div class="pane__bar"><span>CONTEXT // CORE 4 TEST SETUP</span><span>[MAIN · B3DD063]</span></div>
         <div class="pane__body">
           <p>
             When two first-party SDKs ship from the same cloud, teams ask which one wins. Here, it's not an "or" conversation; it's an "and". Under the hood, one runtime choice drives almost every number below.
@@ -73,7 +73,7 @@
             <strong>Google ADK</strong> (<code>google-adk</code>) runs in-process inside Python with a minimal prompt. It connects directly to Agent Runtime, Sessions, Memory Bank, SPIFFE, VPC-SC, Agent Gateway, and A2A. <strong>Antigravity SDK</strong> (<code>google-antigravity</code>) starts a compiled Go <code>localharness</code> subprocess (48 to 94 ms cold start, 41.5 MB wheel). That harness acts as a safe pair of hands for policies, call budgets, stop hooks, and local JSON storage.
           </p>
           <p>
-            I built four matching replicas in <a href="https://github.com/dgulli/aipatterns/tree/76eec89/src/agy_comparison" target="_blank" rel="noopener">src/agy_comparison/</a> using the exact same prompts and Python tools. The AGY files are 28 to 83 SLOC longer. You must disable its built-in coding tools with <code>disabled_tools</code> and <code>policy.deny_all()</code>.
+            I built four matching replicas in <a href="https://github.com/dgulli/aipatterns/tree/main/src/agy_comparison" target="_blank" rel="noopener">src/agy_comparison/</a> using the exact same prompts and Python tools. The AGY files are 28 to 83 SLOC longer. You must disable its built-in coding tools with <code>disabled_tools</code> and <code>policy.deny_all()</code>.
           </p>
           <div class="ttable-wrap">
             <table class="ttable">
@@ -128,7 +128,7 @@
           <div class="pane__bar"><span>OPERATIONAL METRICS // LATENCY &amp; TOKENS</span><span>[LIVE RUNS]</span></div>
           <div class="pane__body">
             <p>
-              I ran both SDKs through <a href="https://github.com/dgulli/aipatterns/blob/76eec89/scripts/compare_adk_vs_agy.py" target="_blank" rel="noopener">scripts/compare_adk_vs_agy.py</a> on Vertex AI Standard Mode (<code>gemini-3.8-flash</code>, <code>location="global"</code>). Both runs used the same YAML test cases and 12 balanced routing queries.
+              I ran both SDKs through <a href="https://github.com/dgulli/aipatterns/blob/main/scripts/compare_adk_vs_agy.py" target="_blank" rel="noopener">scripts/compare_adk_vs_agy.py</a> on Vertex AI Standard Mode (<code>gemini-3.8-flash</code>, <code>location="global"</code>). Both runs used the same YAML test cases and 12 balanced routing queries.
             </p>
             <div class="ttable-wrap">
               <table class="ttable">
@@ -384,7 +384,7 @@ async def require_validation_passed(data: types.StopArgs) -> types.StopHookResul
             <p>
               Under the hood, AGY runs Pydantic <code>response_schema</code> through an internal <code>"finish"</code> tool. Because we set <code>policy.deny_all()</code>, AGY blocked <code>"finish"</code>, exhausted its 2-call budget, and returned <code>None</code>. Adding <code>policy.allow("finish")</code> fixed it immediately, hitting 12/12 (<code>1.0000</code> macro-F1) and cutting tokens from 15,040 to 10,440. ADK 2.0 scored 11/12 (<code>0.9153</code>) at 1,864 tokens.
             </p>
-<pre><code># src/agy_comparison/graph.py (commit 76eec89)
+<pre><code># src/agy_comparison/graph.py (main, commit b3dd063)
 return LocalAgentConfig(
     model=model,
     system_instructions=CLASSIFIER_INSTRUCTION,
@@ -483,7 +483,7 @@ uv run --group agy python scripts/compare_adk_vs_agy.py \
 # 4. Unit + contract tests
 uv run --group agy pytest tests/unit/test_agy_comparison.py -q</code></pre>
             <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/aipatterns/pull/1" target="_blank" rel="noopener">[ INSPECT PR #1 → ]</a>
+              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/aipatterns" target="_blank" rel="noopener">[ INSPECT REPO ON GITHUB → ]</a>
               <a class="tbtn tbtn--amber" href="my-ai-team.html">[ SEE AGY IN MYAITEAM ]</a>
             </div>
           </div>
