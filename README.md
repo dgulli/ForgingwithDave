@@ -12,6 +12,7 @@ Explore the published entries:
 - [GCP Quota Reporter: Measuring Quotas Before Deployments Break](gcp-quota-reporter.html)
 - [AIPatterns: Building an Enterprise Agent Reference Stack on GCP](ai-patterns.html)
 - [Google ADK vs Antigravity SDK: Live Vertex AI Benchmarks](adk-vs-agy-benchmark.html)
+- [Google ADK vs Antigravity SDK (Part 2): Loop Exits, Prefix Caching & Tool Ablation](adk-vs-agy-part2.html)
 - [Warhammer Old World: An interactive guide on how to start playing Warhammer the old world](old-world.html)
 
 Connect with Dave on [LinkedIn](https://www.linkedin.com/in/davegulli) or view his [portfolio and resume](https://dgulli.github.io/Dgulliresume/).

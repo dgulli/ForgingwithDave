@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ADK VS AGY SDK (PART 2) // LOOP EXITS, CACHING &amp; TOOL ABLATION</title>
+  <meta name="description" content="Part 2 live Vertex AI benchmarks of Google ADK vs Antigravity SDK: ADK after_agent_callback vs exit_loop gotcha, 5-turn 74.2% prefix caching, 0/1/4-tool ablation, and Workspace RAPT auth.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23d4ff00'/%3E%3Cpath d='M7 9l7 7-7 7M16 23h9' fill='none' stroke='%230f1115' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="terminal.css">
+  <script>
+    try { if (localStorage.getItem("forging_3d") === "off") document.documentElement.dataset.forge3d = "off"; } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">[ SKIP TO CONTENT ]</a>
+  <header class="tmux-bar">
+    <div class="wrap tmux-bar__inner">
+      <div class="tmux-session">
+        <a class="tmux-badge" href="./">[0] FORGING</a>
+        <span class="tmux-path">dave@gcp:~/entries/<strong>adk-vs-agy-part2.html</strong></span>
+      </div>
+      <nav class="tmux-nav" aria-label="Primary">
+        <a class="tbtn" href="./">[ ← CD .. ]</a>
+        <a class="tbtn" href="adk-vs-agy-benchmark.html">[ PREV: PART 1 ]</a>
+        <button class="tbtn is-active" type="button" data-forge-toggle aria-pressed="true">[ 3D: ON ]</button>
+        <a class="tbtn" href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a class="tbtn" href="https://github.com/dgulli/aipatterns/pull/2" target="_blank" rel="noopener">[ PR #2 ]</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="main" tabindex="-1">
+    <!-- Hero Pane -->
+    <header class="article-hero boot" style="--d:0">
+      <div class="pane__bar pane__bar--solid">
+        <span>ENTRY_10 // FOLLOW-UP BENCHMARK</span>
+        <span>[UPDATED: JAN 2027]</span>
+      </div>
+      <div class="article-hero__body">
+        <div class="prompt-line">
+          <span class="prompt-user">dave@gcp:~$</span>
+          <span class="prompt-cmd">uv run --group agy python scripts/compare_adk_vs_agy.py --part2 --deepeval</span><span class="cursor" aria-hidden="true"></span>
+        </div>
+        <h1>Google ADK vs Antigravity SDK (Part 2): Loop Exits, Prefix Caching &amp; Tool Ablation</h1>
+        <p class="lede" style="margin-bottom:0;">
+          After Part 1 went live, three sharp engineering questions hit my LinkedIn comments. Instead of guessing, I extended the benchmark harness and ran all three experiments live on Vertex AI.
+        </p>
+        <div class="article-meta">
+          <span>STACK: <strong style="color:var(--primary)">GOOGLE-ADK · GOOGLE-ANTIGRAVITY==0.1.24 · GEMINI-3.8-FLASH (GLOBAL) · DEEPEVAL</strong></span>
+          <span>VERIFIED AGAINST: <strong style="color:var(--secondary)">PR #2 (COMMIT 3DFEE35 · FEAT/AGY-BENCHMARK-PART2)</strong></span>
+          <span>SOURCE: <a href="https://github.com/dgulli/aipatterns/pull/2" target="_blank" rel="noopener">GITHUB.COM/DGULLI/AIPATTERNS/PULL/2</a></span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 01. Fair Loop Control -->
+    <section class="section boot" style="--d:1">
+      <div class="section__head">
+        <h2>// 01. FAIR LOOP CONTROL: EXIT_LOOP VS CALLBACKS</h2>
+        <span class="section__kicker">WHAT HAPPENS WHEN ADK GETS A REAL STOP GUARD</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>EXP_01 // VERIFICATION LOOP-TO-LOOP</span><span class="status-ok">[ADK CALLBACK WINS]</span></div>
+        <div class="pane__body">
+          <p>
+            In <a href="adk-vs-agy-benchmark.html">Part 1</a>, AGY's <code>@hooks.stop</code> beat ADK's <code>LoopAgent</code> by 2.3x because ADK kept retrying until its limit. A reader asked the obvious question: what happens when ADK gets an explicit exit condition?
+          </p>
+          <p>
+            I tested four variants across all four verification cases on <code>gemini-3.8-flash</code>. The results flipped the loop winner and caught two hidden ADK gotchas along the way.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Variant</th>
+                  <th>Eval Pass</th>
+                  <th>Latency p50</th>
+                  <th>Avg Prompt</th>
+                  <th>Avg Cached</th>
+                  <th>Avg Total</th>
+                  <th>StepEff</th>
+                  <th>Relevancy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ADK <code>LoopAgent</code> (baseline)</td>
+                  <td>4/4</td>
+                  <td>42.8 s</td>
+                  <td>22,470</td>
+                  <td>0</td>
+                  <td>25,313</td>
+                  <td>0.000</td>
+                  <td>0.927</td>
+                </tr>
+                <tr>
+                  <td>ADK + built-in <code>exit_loop</code></td>
+                  <td><strong class="status-err">0/4*</strong></td>
+                  <td>8.5 s</td>
+                  <td>1,360</td>
+                  <td>0</td>
+                  <td>2,044</td>
+                  <td>n/a</td>
+                  <td>n/a</td>
+                </tr>
+                <tr>
+                  <td><strong>ADK + <code>after_agent_callback</code></strong></td>
+                  <td><strong class="status-ok">4/4</strong></td>
+                  <td><strong class="status-ok">10.3 s</strong></td>
+                  <td><strong class="status-ok">1,516</strong></td>
+                  <td>0</td>
+                  <td><strong class="status-ok">2,524</strong></td>
+                  <td><strong class="status-ok">0.750</strong></td>
+                  <td><strong class="status-ok">1.000</strong></td>
+                </tr>
+                <tr>
+                  <td>AGY <code>@hooks.stop</code></td>
+                  <td>4/4</td>
+                  <td>17.0 s</td>
+                  <td>19,159</td>
+                  <td>3,279</td>
+                  <td>21,642</td>
+                  <td>0.500</td>
+                  <td>1.000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="tlist">
+            <li><strong>Gotcha 1 (naive <code>exit_loop</code>):</strong> Calling ADK's built-in <code>exit_loop</code> tool returned 0/4 with empty output. Because <code>exit_loop</code> sets <code>escalate=True</code> during the tool turn, <code>LoopAgent</code> stopped before the model wrote its final report.</li>
+            <li><strong>Gotcha 2 (silent callback):</strong> In <code>after_agent_callback</code>, setting <code>actions.escalate = True</code> alone does nothing. ADK only emits a callback event when you also mutate <code>callback_context.state</code> or return <code>Content</code>.</li>
+            <li><strong>Fair verdict:</strong> Once wired cleanly, ADK beat AGY by 1.65x on latency (10.3 s vs 17.0 s) and 8.6x on total tokens (2,524 vs 21,642). It also raised DeepEval <code>StepEfficiency</code> to <code>0.750</code>.</li>
+          </ul>
+<pre><code># src/agy_comparison/part2.py: ADK programmatic stop (1:1 mirror of AGY @hooks.stop)
+def stop_on_verdict(callback_context):
+    for ev in reversed(callback_context.session.events or []):
+        if getattr(ev, "author", "") == callback_context.agent_name:
+            parts = getattr(getattr(ev, "content", None), "parts", None) or []
+            txt = "\n".join(p.text for p in parts if getattr(p, "text", None))
+            if "VALIDATION_PASSED" in txt or "FAIL" in txt:
+                callback_context.state["verification_complete"] = True
+                callback_context.actions.escalate = True
+                return None</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. Five-Turn Prefix Caching -->
+    <section class="section boot" style="--d:2">
+      <div class="section__head">
+        <h2>// 02. FIVE-TURN PREFIX CACHING</h2>
+        <span class="section__kicker">DOES VERTEX AI AMORTISE THE HARNESS PROMPT?</span>
+      </div>
+      <div class="pane pane--amber">
+        <div class="pane__bar pane__bar--amber"><span>EXP_02 // 5-TURN STATEFUL SESSION</span><span class="status-warn">[74.2% AGY CACHE HIT]</span></div>
+        <div class="pane__body">
+          <h3 class="text-amber">Prefix Caching Shrinks the Gap From 20.2x Down to 2.5x</h3>
+          <p>
+            Another commenter asked a fair FinOps question: does Vertex AI prefix caching wipe out AGY's harness prompt from turn two onward? To measure it directly, I ran one stateful 5-turn session per SDK and logged <code>cached_content_token_count</code> on every turn.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Turn</th>
+                  <th>ADK Prompt</th>
+                  <th>ADK Cached</th>
+                  <th>ADK Uncached</th>
+                  <th>AGY Prompt</th>
+                  <th>AGY Cached</th>
+                  <th>AGY Cache %</th>
+                  <th>AGY Uncached</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Turn 1</td>
+                  <td>207</td>
+                  <td>0</td>
+                  <td>207</td>
+                  <td>4,186</td>
+                  <td>0</td>
+                  <td>0.0%</td>
+                  <td>4,186</td>
+                </tr>
+                <tr>
+                  <td>Turn 2 (tool call)</td>
+                  <td>2,063</td>
+                  <td>0</td>
+                  <td>2,063</td>
+                  <td>11,473</td>
+                  <td>0</td>
+                  <td>0.0%</td>
+                  <td>11,473</td>
+                </tr>
+                <tr>
+                  <td>Turn 3</td>
+                  <td>1,596</td>
+                  <td>0</td>
+                  <td>1,596</td>
+                  <td>6,669</td>
+                  <td>4,146</td>
+                  <td><strong class="status-ok">62.2%</strong></td>
+                  <td>2,523</td>
+                </tr>
+                <tr>
+                  <td>Turn 4</td>
+                  <td>2,360</td>
+                  <td>0</td>
+                  <td>2,360</td>
+                  <td>7,836</td>
+                  <td>4,745</td>
+                  <td><strong class="status-ok">60.6%</strong></td>
+                  <td>3,091</td>
+                </tr>
+                <tr>
+                  <td>Turn 5</td>
+                  <td>3,265</td>
+                  <td>0</td>
+                  <td>3,265</td>
+                  <td>9,066</td>
+                  <td><strong class="status-ok">6,731</strong></td>
+                  <td><strong class="status-ok">74.2%</strong></td>
+                  <td><strong class="status-ok">2,335</strong></td>
+                </tr>
+                <tr>
+                  <td><strong>5-Turn Total</strong></td>
+                  <td><strong>9,491</strong></td>
+                  <td><strong>0</strong></td>
+                  <td><strong>9,491</strong></td>
+                  <td><strong>39,230</strong></td>
+                  <td><strong>15,622</strong></td>
+                  <td><strong>39.8%</strong></td>
+                  <td><strong>23,608</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Implicit prefix caching worked hard for AGY from Turn 3 onward (60.6% to 74.2% cached). By Turn 5, AGY used 2,335 uncached prompt tokens, 28% fewer than ADK's 3,265. ADK stayed at 0% cached across all five turns.
+          </p>
+          <p style="margin-bottom:0;">
+            Just one consideration: prefix caching helps long single-agent sessions. When AGY fans out across fresh <code>invoke_subagent</code> contexts, each subagent still pays the uncached cold prefix.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. Zero-Tool vs Four-Tool Ablation -->
+    <section class="section boot" style="--d:3">
+      <div class="section__head">
+        <h2>// 03. ZERO-TOOL VS FOUR-TOOL ABLATION</h2>
+        <span class="section__kicker">SEPARATING BASE HARNESS PROMPT FROM TOOL SCHEMAS</span>
+      </div>
+      <div class="pane">
+        <div class="pane__bar"><span>EXP_03 // SINGLE-TURN PROMPT BREAKDOWN</span><span>[0 · 1 · 4 TOOLS]</span></div>
+        <div class="pane__body">
+          <p>
+            A third engineer pushed back on calling the entire 11x gap "harness overhead" without isolating tool schema injection. I ran one identical prompt across both SDKs with 0, 1, and 4 registered tools and zero tool calls executed.
+          </p>
+          <div class="ttable-wrap">
+            <table class="ttable">
+              <thead>
+                <tr>
+                  <th>Tools Registered</th>
+                  <th>ADK Prompt</th>
+                  <th>AGY Prompt</th>
+                  <th>Prompt Gap</th>
+                  <th>ADK Schema Delta</th>
+                  <th>AGY Schema Delta</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>0 tools</strong></td>
+                  <td><strong class="status-ok">61</strong></td>
+                  <td>3,952</td>
+                  <td>+3,891 (64.8x)</td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td><strong>1 tool</strong> (<code>api_get</code>)</td>
+                  <td><strong class="status-ok">144</strong></td>
+                  <td>4,120</td>
+                  <td>+3,976 (28.6x)</td>
+                  <td>+83</td>
+                  <td>+168</td>
+                </tr>
+                <tr>
+                  <td><strong>4 tools</strong></td>
+                  <td><strong class="status-ok">453</strong></td>
+                  <td>4,684</td>
+                  <td>+4,231 (10.3x)</td>
+                  <td>+392 (~98/tool)</td>
+                  <td>+732 (~183/tool)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Under the hood, the numbers are crystal clear. Even at zero tools with every coding tool disabled, AGY's base harness prompt is 3,952 tokens versus ADK's 61 tokens. Adding tools adds roughly 98 tokens per tool on ADK and 183 tokens per tool on AGY.
+          </p>
+          <p style="margin-bottom:0;">
+            That also clarifies Part 1's 13,901 <code>foundational</code> prompt total on AGY. That figure summed the ~4k base prompt across multiple model calls in one turn, not a single 14k system prompt.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. Bonus Enterprise Gotcha: Workspace RAPT Auth -->
+    <section class="section boot" style="--d:4">
+      <div class="section__head">
+        <h2>// 04. BONUS GOTCHA: WORKSPACE RAPT AUTH</h2>
+        <span class="section__kicker">WHY GO LOCALHARNESS FAILED RIGHT AFTER GCLOUD LOGIN</span>
+      </div>
+      <div class="pane pane--error">
+        <div class="pane__bar pane__bar--error"><span>AUTH // PYTHON GOOGLE-AUTH VS GO OAUTH2</span><span class="status-err">[INVALID_RAPT]</span></div>
+        <div class="pane__body">
+          <h3 class="text-err">Go's OAuth Client Rejects Workspace <code>rapt_token</code> ADC Files</h3>
+          <p>
+            While running Part 2, Python ADK worked straight after <code>gcloud auth application-default login</code>. Ten seconds later, AGY's Go <code>localharness</code> failed with <code>invalid_rapt</code> on the exact same ADC file.
+          </p>
+          <p>
+            On Google Workspace domains enforcing Reauth, ADC files include a <code>rapt_token</code> field that Python's <code>google-auth</code> handles but Go's <code>oauth2</code> library skips. Refreshing a short-lived bearer token in Python and passing it via <code>VertexEndpoint.http_headers</code> fixed it cleanly:
+          </p>
+<pre><code># src/agy_comparison/config.py (resolve_vertex_model_target)
+creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/cloud-platform"])
+creds.refresh(google.auth.transport.requests.Request())
+model_target = ModelTarget(
+    name="gemini-3.8-flash",
+    endpoint=VertexEndpoint(
+        project=project_id,
+        location="global",
+        base_url="https://aiplatform.googleapis.com",
+        http_headers={"Authorization": f"Bearer {creds.token}"},
+    ),
+)</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. Updated Takeaways & Repro -->
+    <section class="section boot" style="--d:5">
+      <div class="section__head">
+        <h2>// 05. WHAT CHANGED &amp; REPRODUCING PART 2</h2>
+        <span class="section__kicker">UPDATED ENGINEERING CALLS</span>
+      </div>
+      <div class="grid-2">
+        <div class="pane">
+          <div class="pane__bar"><span>VERDICT // UPDATED RULES OF THUMB</span><span class="status-ok">[REVISED]</span></div>
+          <div class="pane__body">
+            <ul class="tlist">
+              <li><strong>Verification loops:</strong> ADK wins on both speed (10.3 s) and tokens (2,524) once you wire <code>after_agent_callback</code> with state mutation and <code>actions.escalate = True</code>. Don't rely on bare <code>exit_loop</code> alone.</li>
+              <li><strong>Long single-agent chats:</strong> AGY's 3,952-token base prompt hits 60% to 74% prefix caching from Turn 3 onward. That cuts its 5-turn uncached prompt ratio down to 2.5x.</li>
+              <li><strong>Stateless APIs &amp; fan-out:</strong> ADK stays the clear winner whenever requests are single-turn or fan out across fresh subagents.</li>
+              <li><strong>Enterprise auth:</strong> Use Workload Identity or a Service Account in CI/prod, and keep the Python bearer-token bridge handy for local RAPT Workspace testing.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="pane__bar"><span>REPRODUCE // PART 2 COMMANDS</span><span>[PR #2]</span></div>
+          <div class="pane__body">
+<pre><code># 1. Install optional AGY + DeepEval group
+uv sync --dev --group agy
+
+# 2. Run Part 2 unit tests (credential-free)
+uv run --group agy pytest tests/unit/test_agy_comparison.py -q
+
+# 3. Run all 3 live Part 2 experiments + DeepEval
+uv run --group agy python scripts/compare_adk_vs_agy.py \
+  --part2 --deepeval \
+  --project-id my-gcp-project \
+  --location global \
+  --json-out /tmp/adk_vs_agy_part2.json</code></pre>
+            <div style="margin-top:auto;display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="tbtn tbtn--lg" href="https://github.com/dgulli/aipatterns/pull/2" target="_blank" rel="noopener">[ INSPECT PR #2 → ]</a>
+              <a class="tbtn tbtn--amber" href="adk-vs-agy-benchmark.html">[ READ PART 1 ]</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tfooter">
+    <div class="wrap tfooter__inner">
+      <span>ENTRY 10 // ADK VS AGY PART 2 // VERIFIED JAN 2027</span>
+      <div class="tfooter__links">
+        <a href="adk-vs-agy-benchmark.html">[ PREV: PART 1 ]</a>
+        <a href="./">[ INDEX ]</a>
+        <a href="https://dgulli.github.io/Dgulliresume/">[ RESUME ]</a>
+        <a href="https://github.com/dgulli" target="_blank" rel="noopener">[ GITHUB ]</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="forge-3d.js"></script>
+</body>
+</html>

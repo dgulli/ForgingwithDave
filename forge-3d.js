@@ -136,12 +136,12 @@ function buildForgeGrid(root) {
   ring2.rotation.set(Math.PI * 0.58, -0.35, 0.2);
   coreGroup.add(ring2);
 
-  // 9 orbiting repo/entry nodes connected to core
+  // 10 orbiting repo/entry nodes connected to core
   const satNodes = [];
   const paths = [];
   const origin = new THREE.Vector3(0, 0.25, 0);
-  for (let i = 0; i < 9; i++) {
-    const angle = (i / 9) * Math.PI * 2;
+  for (let i = 0; i < 10; i++) {
+    const angle = (i / 10) * Math.PI * 2;
     const pos = new THREE.Vector3(Math.cos(angle) * 3.1, 0.25 + Math.sin(angle * 2) * 0.45, Math.sin(angle) * 2.1);
     const node = wireBox(0.32, 0.32, 0.32, i % 2 === 0 ? COLOR.green : COLOR.amber, 0.9);
     node.position.copy(pos);

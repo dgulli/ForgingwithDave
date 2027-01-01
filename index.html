@@ -71,7 +71,7 @@
           <div class="viz-hud" aria-hidden="true">
             <span class="viz-hud__badge">THREE.JS // DRAG OR HOVER TO ORBIT</span>
             <div class="viz-hud__legend">
-              <span class="status-ok">[YELLOW] FORGE CORE + 9 ENTRIES</span>
+              <span class="status-ok">[YELLOW] FORGE CORE + 10 ENTRIES</span>
               <span class="status-warn">[AMBER] TELEMETRY PACKETS</span>
             </div>
           </div>
@@ -98,9 +98,9 @@
           </div>
         </div>
         <div class="pane">
-          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[09 OK]</span></div>
+          <div class="pane__bar"><span>SYS // ENTRIES</span><span class="status-ok">[10 OK]</span></div>
           <div class="pane__body" style="padding:12px 14px;gap:4px;">
-            <div class="meter"><span class="status-ok">[██████████]</span> 9 PUBLISHED</div>
+            <div class="meter"><span class="status-ok">[██████████]</span> 10 PUBLISHED</div>
             <div class="text-dim" style="font-size:0.84rem;">Melbourne, AU · UTC+11</div>
           </div>
         </div>
@@ -349,6 +349,29 @@
             </div>
           </div>
         </article>
+
+        <article class="pane entry-card" data-tags="all adk gcp agents security antigravity agy benchmark caching deepeval vertex-ai gemini">
+          <div class="pane__bar">
+            <span>10 // ADK_VS_AGY_PART2.HTML</span>
+            <span>[JAN 2027]</span>
+          </div>
+          <div class="pane__body">
+            <h3>ADK vs Antigravity SDK (Part 2): Loop Exits, Caching &amp; Tool Ablation</h3>
+            <p>
+              Follow-up live benchmarks on <code>gemini-3.8-flash</code> (PR #2, <code>3dfee35</code>): ADK <code>after_agent_callback</code> beating AGY loops (10.3 s, 2,524 tokens), naive <code>exit_loop</code> empty-output trap, 74.2% AGY prefix caching on Turn 5, and 0/1/4-tool ablation.
+            </p>
+            <div class="tags">
+              <span class="tag tag--primary">ADK VS AGY</span>
+              <span class="tag">PREFIX CACHING</span>
+              <span class="tag tag--amber">TOOL ABLATION</span>
+              <span class="tag">LOOP CONTROL</span>
+            </div>
+            <div style="margin-top:auto;padding-top:10px;border-top:1px dashed var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <span class="text-dim" style="font-size:0.8rem;">FOLLOW-UP BENCHMARK · VERIFIED JAN 2027</span>
+              <a class="tbtn tbtn--lg" href="adk-vs-agy-part2.html">[ READ_ENTRY → ]</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
@@ -451,7 +474,8 @@
         "06": "gemma-local.html", "6": "gemma-local.html",
         "07": "gcp-quota-reporter.html", "7": "gcp-quota-reporter.html",
         "08": "ai-patterns.html", "8": "ai-patterns.html",
-        "09": "adk-vs-agy-benchmark.html", "9": "adk-vs-agy-benchmark.html"
+        "09": "adk-vs-agy-benchmark.html", "9": "adk-vs-agy-benchmark.html",
+        "10": "adk-vs-agy-part2.html"
       };
 
       function applyFilter(term) {
@@ -516,7 +540,7 @@
           out.textContent =
             "COMMANDS:\n" +
             "  ls           list published entries\n" +
-            "  open 01..09  open entry by number\n" +
+            "  open 01..10  open entry by number\n" +
             "  3d on|off    toggle CRT Three.js viewports\n" +
             "  whoami       operator profile\n" +
             "  clear        reset filter & output\n" +
@@ -531,7 +555,8 @@
             "06  gemma-local.html          Gemma Local: RDNA4 & OpenCode      [3D]\n" +
             "07  gcp-quota-reporter.html   GCP Quota Reporter & Simulation    [3D]\n" +
             "08  ai-patterns.html          AIPatterns: Enterprise GCP Stack   [3D]\n" +
-            "09  adk-vs-agy-benchmark.html ADK vs AGY SDK Live Benchmarks   [3D]";
+            "09  adk-vs-agy-benchmark.html ADK vs AGY SDK Live Benchmarks   [3D]\n" +
+            "10  adk-vs-agy-part2.html     ADK vs AGY Part 2: Caching/Loops [BENCH]";
         } else if (cmd === "whoami") {
           out.textContent = "dave_gulli :: Forward Deployed Engineer (L7) @ Google Cloud | Melbourne, AU | https://dgulli.github.io/Dgulliresume/";
         } else if (cmd === "3d on" || cmd === "3d off" || cmd === "3d toggle") {
@@ -548,7 +573,7 @@
           if (ROUTES[key]) {
             location.href = ROUTES[key];
           } else {
-            out.textContent = "[ERR] unknown entry '" + key + "'. Try 'open 01' through 'open 09'.";
+            out.textContent = "[ERR] unknown entry '" + key + "'. Try 'open 01' through 'open 10'.";
           }
         } else {
           var n = applyFilter(cmd.replace(/^--/, ""));
